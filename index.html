@@ -989,7 +989,7 @@ const STORAGE_KEY = "reimburse_entries_v1";
 
 /* Tempel URL Web App Apps Script kamu di sini setelah deploy (Langkah 4).
    Kalau dikosongkan, data tetap tersimpan lokal di browser saja (tidak tergabung). */
-const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyC6z3czsy5ufth9rvKQK6r2WX319KO5rMu-4rWCAjGgVXWG1ark2RXnM-8D1GNbNNM/exec";
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHP46f-yV5sGFpjH7AuNlr6owON9fCybDQ6biNll5VsFaHNIXmdYOwY5JgI36j66Wz/exec";
 
 /* Tempel URL "Publish to web" (format CSV) dari Google Sheets kamu di sini.
    File -> Share -> Publish to web -> pilih sheet -> CSV -> Publish -> copy link. */
@@ -1431,7 +1431,7 @@ async function fetchAndSetEntriesFromSheet(){
   if(rows.length < 2){ throw new Error("Data di Google Sheets kosong"); }
 
   let headerRowIdx = rows.findIndex(r =>
-    r.some(cell => cell.trim().toLowerCase().includes("nama lengkap")) &&
+    r.some(cell => cell.trim().toLowerCase().includes("nama")) &&
     r.some(cell => cell.trim().toLowerCase().includes("timestamp"))
   );
   if(headerRowIdx === -1) headerRowIdx = 0;
@@ -1439,32 +1439,39 @@ async function fetchAndSetEntriesFromSheet(){
   const header = rows[headerRowIdx].map(h => h.trim().toLowerCase());
   const idx = {
     timestamp: header.findIndex(h => h.includes("timestamp")),
-    nota: header.findIndex(h => h.includes("nota claim")),
-    nama: header.findIndex(h => h.includes("nama lengkap")),
+    nota: header.findIndex(h => h.includes("nota")),
+    nama: header.findIndex(h => h.includes("nama")),
     kategori: header.findIndex(h => h.includes("kategori")),
-    lokasi: header.findIndex(h => h.includes("titik lokasi")),
+    lokasi: header.findIndex(h => h.includes("lokasi")),
     tanggalNota: header.findIndex(h => h.includes("tanggal nota")),
     nominal: header.findIndex(h => h.includes("nominal")),
     keterangan: header.findIndex(h => h.includes("keterangan")),
-    outlet: header.findIndex(h => h.includes("kode outlet")),
+    outlet: header.findIndex(h => h.includes("outlet") || h.includes("kode")),
   };
 
   if(idx.nama === -1 || idx.timestamp === -1){
-    throw new Error("Format kolom di Google Sheets tidak dikenali, hubungi pembuat aplikasi");
+    throw new Error("Format kolom di Google Sheets tidak dikenali (pastikan gid SHEET_CSV_URL mengarah ke sheet data claim)");
   }
 
   const loaded = rows.slice(headerRowIdx + 1)
-    .filter(r => r.some(cell => cell && cell.trim() !== ""))
+    .filter(r => {
+      const namaVal = idx.nama >= 0 ? (r[idx.nama] || "").trim() : "";
+      const tsVal = idx.timestamp >= 0 ? (r[idx.timestamp] || "").trim() : "";
+      const nomVal = idx.nominal >= 0 ? parseNominal(r[idx.nominal]) : 0;
+      return Boolean(namaVal && (tsVal || nomVal > 0));
+    })
     .map((r, i) => {
       const timestampRaw = idx.timestamp >= 0 ? (r[idx.timestamp] || "").trim() : "";
       const tanggalUpload = timestampRaw ? timestampRaw.split(" ")[0] : "";
+      const parsedTs = parseFlexibleDate(timestampRaw);
+      const createdAtIso = !isNaN(parsedTs.getTime()) ? parsedTs.toISOString() : timestampRaw;
       const notaRaw = idx.nota >= 0 ? (r[idx.nota] || "").trim() : "";
-      const driveIdMatch = notaRaw.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      const driveIdMatch = notaRaw.match(/\/d\/([a-zA-Z0-9_-]+)/) || notaRaw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       const notaImageUrl = driveIdMatch ? `https://drive.google.com/thumbnail?id=${driveIdMatch[1]}&sz=w1200` : "";
       return {
         id: "sheet-" + i + "-" + (timestampRaw || i),
         tanggalUpload: tanggalUpload,
-        createdAt: timestampRaw ? timestampRaw.replace(" ", "T") : "",
+        createdAt: createdAtIso,
         namaLengkap: idx.nama >= 0 ? (r[idx.nama] || "").trim() : "",
         kategori: idx.kategori >= 0 ? (r[idx.kategori] || "").trim() : "",
         titikLokasi: idx.lokasi >= 0 ? (r[idx.lokasi] || "").trim() : "",
