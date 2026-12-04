@@ -3,12 +3,214 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Reimbursement Staff</title>
+<title>Klaim Reimbursement Staff — Area 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<link rel="stylesheet" href="reimbursement-staff.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background:
+      radial-gradient(1000px 500px at 100% -10%, rgba(30,86,160,0.10), transparent 60%),
+      radial-gradient(800px 500px at -5% 10%, rgba(232,114,44,0.07), transparent 55%),
+      linear-gradient(180deg, #EEF3FB 0%, #F5F8FD 40%, #F0F4FA 100%);
+    color: #16233A;
+    min-height: 100vh;
+    padding: 32px 24px;
+    position: relative;
+  }
+  input, select { font-family: 'Inter', sans-serif; }
+  input:focus, select:focus {
+    outline: none; border-color: #1E56A0 !important;
+    box-shadow: 0 0 0 3px rgba(30,86,160,0.12);
+  }
+  button { font-family: 'Inter', sans-serif; cursor: pointer; transition: box-shadow .15s ease, transform .15s ease; }
+  button:active { transform: scale(0.98); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+
+  .banner-wrap {
+    max-width: 1180px; margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    background: #FFFFFF; border-radius: 16px; padding: 14px 24px;
+    box-shadow: 0 10px 30px rgba(18,35,63,0.08); border: 1px solid #DCE5F0;
+  }
+  .banner-img { height: 64px; width: auto; display: block; }
+  .banner-text { display: flex; flex-direction: column; }
+  .banner-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; color: #12233F; letter-spacing: 0.5px; }
+  .banner-sub { font-size: 13px; color: #66748C; }
+
+  .header {
+    max-width: 1180px; margin: 0 auto 24px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    letter-spacing: 1.2px; text-transform: uppercase; color: #1E56A0;
+    margin-bottom: 6px;
+  }
+  .title {
+    font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700;
+    background: linear-gradient(90deg, #12233F, #1E56A0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .header-stat {
+    display: flex; flex-direction: column; align-items: flex-end;
+    background: linear-gradient(135deg, #12233F, #1E3A63);
+    border-radius: 12px; padding: 10px 18px; color: #EAF1FB;
+    box-shadow: 0 8px 20px rgba(18,35,63,0.25);
+  }
+  .header-stat-label { font-size: 11px; color: #9FCABF; margin-bottom: 2px; }
+  .header-stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+  .btn-outline {
+    display: flex; align-items: center; height: 34px; border: 1px solid #C9D6E8;
+    border-radius: 8px; background: #FFFFFF; color: #3A4A63; font-size: 12.5px;
+    font-weight: 500; padding: 0 12px;
+  }
+  .btn-outline:hover { border-color: #1E56A0; color: #1E56A0; }
+  .btn-outline.danger { color: #A32D2D; }
+  .btn-outline.danger:hover { border-color: #A32D2D; }
+
+  .layout { max-width: 1180px; margin: 0 auto; }
+  .staff-layout { display: flex; justify-content: center; }
+
+  .form-card, .ledger-card {
+    background: #FFFFFF; border: 1px solid #DCE5F0; border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(18,35,63,0.06);
+    position: relative; overflow: hidden;
+  }
+  .form-card::before, .ledger-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #1E56A0, #4F86D6 50%, #E8722C);
+  }
+  .form-card { padding: 24px 22px 24px; width: 100%; max-width: 420px; }
+  .ledger-card { padding: 24px 22px 12px; }
+
+  .form-header-row { display: flex; justify-content: space-between; align-items: center; }
+  .form-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; }
+  .auto-badge {
+    display: flex; align-items: center; font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; background: #EAF3DE; color: #3B6D11; padding: 4px 8px; border-radius: 20px;
+  }
+  .form-sub { font-size: 12.5px; color: #66748C; margin: 6px 0 18px; }
+
+  .field { margin-bottom: 14px; position: relative; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: #3A4A63; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; height: 38px; border: 1px solid #C9D6E8; border-radius: 9px;
+    padding: 0 12px; font-size: 14px; color: #16233A; background: #F8FBFF;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .error-text { color: #A32D2D; font-size: 11.5px; margin-top: 4px; }
+
+  .rp-wrap { position: relative; }
+  .rp-prefix {
+    position: absolute; left: 12px; top: 10px; font-size: 13px; color: #66748C;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .rp-wrap input { padding-left: 34px; }
+
+  .suggest-box {
+    position: absolute; top: 66px; left: 0; right: 0; background: #FFFFFF;
+    border: 1px solid #C9D6E8; border-radius: 10px; box-shadow: 0 10px 26px rgba(18,35,63,0.16);
+    max-height: 220px; overflow-y: auto; z-index: 20;
+  }
+  .suggest-item { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #E9F0F9; }
+  .suggest-item:hover { background: #EAF1FB; }
+  .suggest-kode { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #1E56A0; font-weight: 600; }
+  .suggest-lokasi { font-size: 12.5px; color: #16233A; }
+  .suggest-empty { padding: 10px 12px; font-size: 12.5px; color: #66748C; }
+
+  .readonly-box {
+    width: 100%; min-height: 38px; border: 1px dashed #A9C1E0; border-radius: 9px;
+    padding: 8px 12px; font-size: 13.5px; background: #EEF3FA; color: #16233A;
+    display: flex; align-items: center;
+  }
+  .readonly-box.placeholder { color: #9AA8C0; }
+
+  .upload-box {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    height: 76px; border: 1.5px dashed #A9C1E0; border-radius: 10px;
+    background: linear-gradient(135deg, #F2F7FD, #EAF1FB);
+    color: #1E56A0; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .upload-box:hover { border-color: #1E56A0; background: linear-gradient(135deg, #E6EFFB, #DCE9F8); }
+  .nota-preview-row { display: flex; gap: 10px; align-items: center; border: 1px solid #DCE5F0; border-radius: 9px; padding: 8px; background: #F8FBFF; }
+  .nota-thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 7px; border: 1px solid #DCE5F0; flex-shrink: 0; }
+  .nota-thumb-small { width: 34px; height: 34px; object-fit: cover; border-radius: 7px; border: 1px solid #DCE5F0; cursor: pointer; transition: transform .15s ease; }
+  .nota-thumb-small:hover { transform: scale(1.15); }
+  .nota-filename { font-size: 12.5px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nota-remove { border: none; background: transparent; color: #A32D2D; font-size: 12px; padding: 0; display: flex; align-items: center; }
+
+  .submit-btn {
+    width: 100%; height: 44px; background: linear-gradient(135deg, #1E56A0, #164178);
+    color: #FFFFFF; border: none;
+    border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 6px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 20px rgba(30,86,160,0.32);
+  }
+  .submit-btn:hover { box-shadow: 0 10px 24px rgba(30,86,160,0.42); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+  .toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 300; font-size: 14px; font-weight: 700;
+    background: #1E7A34; color: #FFFFFF; padding: 13px 22px; border-radius: 12px;
+    text-align: center; box-shadow: 0 14px 34px rgba(18,35,63,0.35);
+    display: flex; align-items: center; gap: 8px; max-width: 90vw;
+    animation: toastIn .25s ease;
+  }
+  .toast.err { background: #A32D2D; }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(-14px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  .ledger-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+  .filter-select { height: 32px; border: 1px solid #C9D6E8; border-radius: 8px; font-size: 12.5px; padding: 0 10px; background: #F8FBFF; }
+  .export-btn {
+    display: flex; align-items: center; height: 32px; border: 1px solid #1E56A0; border-radius: 8px;
+    font-size: 12.5px; font-weight: 600; padding: 0 12px; background: #FFFFFF; color: #1E56A0;
+  }
+  .export-btn:hover { background: #EAF1FB; }
+  .stub { display: flex; gap: 6px; padding: 8px 0 14px; overflow: hidden; border-bottom: 1px dashed #C9D6E8; margin-bottom: 12px; }
+  .stub-dot { width: 4px; height: 4px; border-radius: 50%; background: #A9C1E0; flex-shrink: 0; }
+  .empty-state { font-size: 13px; color: #66748C; padding: 24px 0; text-align: center; }
+
+  .table-wrap { overflow-x: auto; }
+  th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #FFFFFF; font-weight: 600; padding: 9px 10px; white-space: nowrap;
+    background: linear-gradient(90deg, #1E56A0, #2E6BC0);
+  }
+  th:first-child { border-top-left-radius: 8px; }
+  th:last-child { border-top-right-radius: 8px; }
+  td { padding: 10px; border-bottom: 1px solid #E7EEF6; white-space: nowrap; }
+  tbody tr { transition: background .12s ease; }
+  tbody tr:hover { background: #EAF1FB !important; }
+  .chip { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.04); }
+  .outlet-badge { font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: #E9F0F9; padding: 2px 8px; border-radius: 6px; color: #1E56A0; font-weight: 500; }
+  .delete-btn { border: none; background: transparent; color: #A32D2D; padding: 4px; border-radius: 6px; transition: background .12s ease; }
+  .delete-btn:hover { background: #FBEAEA; }
+  .total-label { padding: 12px 10px; font-weight: 700; font-size: 13px; text-align: right; }
+  .total-value { padding: 12px 10px; font-weight: 700; font-size: 15px; font-family: 'IBM Plex Mono', monospace; color: #1E56A0; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(18,35,32,0.72); display: flex;
+    align-items: center; justify-content: center; z-index: 100; padding: 24px;
+  }
+  .preview-img { max-width: 90vw; max-height: 85vh; border-radius: 10px; }
+  .preview-close {
+    position: absolute; top: 20px; right: 24px; background: #FFFFFF; border: none;
+    border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  }
+  .pin-card { background: #FFFFFF; border-radius: 16px; padding: 22px 24px; width: 320px; max-width: 90vw; box-shadow: 0 20px 50px rgba(18,35,63,0.35); border-top: 4px solid #1E56A0; }
+
+  .hidden { display: none !important; }
+  ::placeholder { color: #9AA8C0; }
+</style>
 </head>
 <script>
 const STAFF = [
@@ -802,7 +1004,7 @@ const STAFF = [
     <span class="banner-title">PERFECT RELAX</span>
     <span class="banner-sub">Claim Staff Operasional</span>
   </div>
-   <span class="auto-badge" style="background:#FBEAF0;color:#993556;">📍 AREA 1</span>
+  <span class="auto-badge" style="background:#FBEAF0;color:#993556;">📍 AREA 2</span>
 </div>
 
 <header class="header">
@@ -816,16 +1018,22 @@ const STAFF = [
   <div id="staffView" class="staff-layout">
     <form id="claimForm" class="form-card">
       <div class="form-header-row">
-        <h2 class="form-title">Pengisian Claim Staff</h2>
+        <h2 class="form-title">Formulir klaim baru</h2>
         <span class="auto-badge" id="autoDateBadge"></span>
       </div>
       <p class="form-sub">Tanggal upload tercatat otomatis saat klaim dikirim.</p>
 
       <div class="field">
         <label>1. Nama lengkap</label>
-        <input id="f_nama" placeholder="Ketik nama staff..." autocomplete="off" />
-        <div id="namaSuggestBox" class="suggest-box hidden"></div>
-        <div class="error-text hidden" id="err_nama">Wajib pilih nama dari daftar saran</div>
+        <div id="f_namaSearchWrap" style="position:relative;">
+          <input id="f_namaQuery" placeholder="Cari nama kamu..." autocomplete="off" />
+          <div id="staffSuggestBox" class="suggest-box hidden"></div>
+        </div>
+        <div id="f_namaLockedWrap" class="hidden" style="display:flex; align-items:center; gap:8px;">
+          <div class="readonly-box" id="f_namaLockedDisplay" style="flex:1;"></div>
+          <button type="button" class="btn-outline" id="btnGantiNama">Ganti</button>
+        </div>
+        <div class="error-text hidden" id="err_nama">Pilih nama kamu dari daftar</div>
       </div>
 
       <div class="field">
@@ -860,7 +1068,10 @@ const STAFF = [
         <label>6. Nominal claim</label>
         <div class="rp-wrap">
           <span class="rp-prefix">Rp</span>
+          <div class="rp-wrap">
+          <span class="rp-prefix">Rp</span>
           <input type="text" inputmode="numeric" id="f_nominal" placeholder="0" />
+        </div>
         </div>
         <div class="error-text hidden" id="err_nominal">Masukkan nominal yang valid</div>
       </div>
@@ -879,11 +1090,11 @@ const STAFF = [
 
       <div class="field">
         <label>8. Keterangan (opsional)</label>
-        <input id="f_keterangan" placeholder="Contoh : Ongkir Pengiriman PCB" autocomplete="off" />
+        <input id="f_keterangan" placeholder="Catatan tambahan, contoh: BBM lembur" autocomplete="off" />
       </div>
 
       <button type="submit" class="submit-btn" id="submitBtn">
-        <span id="submitBtnText">Upload Claim</span>
+        <span id="submitBtnText">Kirim klaim</span>
       </button>
 
       <div id="toastBox"></div>
@@ -896,11 +1107,11 @@ const STAFF = [
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <input type="text" class="filter-select" id="filterNama" placeholder="Cari nama..." style="width:150px;" />
         <select class="filter-select" id="filterTglJenis">
-  <option value="tanggalUpload">Filter: Tgl Upload</option>
-  <option value="tanggalNota">Filter: Tgl Nota</option>
-</select>
-<input type="date" class="filter-select" id="filterTglMulai" title="Dari tanggal" />
-<input type="date" class="filter-select" id="filterTglSampai" title="Sampai tanggal" />
+          <option value="tanggalUpload">Filter: Tgl Upload</option>
+          <option value="tanggalNota">Filter: Tgl Nota</option>
+        </select>
+        <input type="date" class="filter-select" id="filterTglMulai" title="Dari tanggal" />
+        <input type="date" class="filter-select" id="filterTglSampai" title="Sampai tanggal" />
         <select class="filter-select" id="filterKategori">
           <option value="">Semua kategori</option>
         </select>
@@ -910,23 +1121,17 @@ const STAFF = [
         </select>
         <button type="button" class="export-btn" id="exportBtn">&#128190; Export Excel</button>
         <button type="button" class="export-btn" id="syncSheetBtn">&#128260; Muat data dari Google Sheets</button>
-        <button type="button" class="export-btn" id="exportPhotoVoucherBtn">&#128248; Export Foto (per staff, otomatis)</button>
+        <button type="button" class="export-btn" id="exportPhotoBtn">&#128248; Export Foto Nota (Excel)</button>
+        <button type="button" class="export-btn" id="exportSheetPhotoBtn">&#128193; Susun Foto di Google Sheets</button>
         <button type="button" class="export-btn" id="checkDupBtn">&#128269; Cek Foto Dobel</button>
+        <button type="button" class="export-btn" id="rekapBtn">&#128209; Rekap Final</button>
       </div>
     </div>
     <div class="stub" id="stubRow"></div>
     <div id="tableArea"></div>
   </div>
-    <div id="outletManageCard" class="ledger-card hidden">
-    <h2 class="form-title">Tambah Lokasi / Outlet Baru</h2>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-      <input type="text" class="filter-select" id="newOutletKode" placeholder="Kode outlet (misal: M999)" style="width:180px;" />
-      <input type="text" class="filter-select" id="newOutletLokasi" placeholder="Nama lokasi" style="width:280px;" />
-      <button type="button" class="export-btn" id="addOutletBtn">&#10133; Tambah Lokasi</button>
-    </div>
-    <div id="outletManageList" style="margin-top:16px;"></div>
-  </div>
-    <div id="statusView" class="ledger-card hidden">
+
+  <div id="statusView" class="ledger-card hidden">
     <div class="ledger-header-row">
       <h2 class="form-title">Status Upload Nota</h2>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -938,13 +1143,15 @@ const STAFF = [
           <option value="terbaru">Urutkan: Terbaru</option>
           <option value="nama">Urutkan: Nama (A-Z)</option>
         </select>
-        <button type="button" class="export-btn" id="statusRefreshBtn">&#128260; Muat Ulang</button>
+        <button type="button" class="export-btn" id="statusReloadBtn">&#128260; Muat Ulang</button>
+        <button type="button" class="btn-outline" id="statusBackBtn">&#8592; Kembali</button>
       </div>
     </div>
     <div class="stub" id="statusStubRow"></div>
     <div id="statusTableArea"></div>
   </div>
-  
+</div>
+
 <div id="pinOverlay" class="overlay hidden">
   <div class="pin-card">
     <h2 class="form-title">Masuk sebagai admin</h2>
@@ -954,7 +1161,7 @@ const STAFF = [
     <button type="button" class="submit-btn" id="pinSubmitBtn" style="margin-top:12px;">Masuk</button>
   </div>
 </div>
-  <div id="dupOverlay" class="overlay hidden">
+<div id="dupOverlay" class="overlay hidden">
   <div class="pin-card" style="width:760px; max-width:94vw; max-height:86vh; display:flex; flex-direction:column;">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <h2 class="form-title">Cek foto nota dobel</h2>
@@ -967,6 +1174,34 @@ const STAFF = [
     <div id="dupResults" style="overflow-y:auto; flex:1;"></div>
   </div>
 </div>
+ <div id="rekapOverlay" class="overlay hidden">
+  <div class="pin-card" style="width:860px; max-width:95vw; max-height:90vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 class="form-title">Rekap Final</h2>
+      <button type="button" id="rekapCloseBtn" style="border:none; background:transparent; font-size:22px; cursor:pointer; color:#66748C;">&times;</button>
+    </div>
+    <p class="form-sub" id="rekapSummary"></p>
+    <div style="overflow-y:auto; flex:1; padding-right:4px;">
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+        <div><div style="font-size:12px; color:#66748C; margin-bottom:4px;">Periode</div><input id="rekapPeriode" class="filter-select" style="width:240px;" /></div>
+        <div><div style="font-size:12px; color:#66748C; margin-bottom:4px;">Nomor dasar</div><input id="rekapNomorDasar" class="filter-select" style="width:90px;" /></div>
+        <div><div style="font-size:12px; color:#66748C; margin-bottom:4px;">Bulan/Tahun nomor</div><input id="rekapBulanTahun" class="filter-select" style="width:110px;" /></div>
+      </div>
+      <h3 style="font-size:13px; margin:10px 0 4px; color:#3A4A63;">Kelompok sheet (satu sheet per kelompok)</h3>
+      <p style="font-size:12px; color:#66748C; margin-bottom:6px;">Nomor sheet = nomor dasar + akhiran, contoh 104A/PR/X/2026.</p>
+      <div id="rekapGroups"></div>
+      <button type="button" class="export-btn" id="rekapAddGroupBtn">+ Tambah kelompok</button>
+      <h3 style="font-size:13px; margin:14px 0 4px; color:#3A4A63;">Staff masuk sheet yang mana</h3>
+      <div id="rekapStaffList"></div>
+    </div>
+   <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+  <span style="font-size:12px; color:#66748C;">Kolom No Rekening dikosongkan, isi di Excel setelah diunduh.</span>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="export-btn" id="rekapSheetBtn">&#128196; Kirim ke Google Sheets</button>
+    <button type="button" class="export-btn" id="rekapDownloadBtn">&#128190; Unduh Rekap Final</button>
+  </div>
+</div>  
+</div>
 <div id="previewOverlay" class="overlay hidden">
   <img id="previewImg" class="preview-img" src="" alt="Pratinjau nota" />
   <button class="preview-close" id="previewCloseBtn">&times;</button>
@@ -977,28 +1212,28 @@ const KATEGORI = [
   { label: "BBM", color: "#BA7517", bg: "#FAEEDA" },
   { label: "Transportasi Umum", color: "#185FA5", bg: "#E6F1FB" },
   { label: "Parkir", color: "#534AB7", bg: "#EEEDFE" },
-  { label: "ATK", color: "#3B6D11", bg: "#EAF3DE" },
   { label: "Perlengkapan Display", color: "#993556", bg: "#FBEAF0" },
+  { label: "ATK", color: "#3B6D11", bg: "#EAF3DE" },
   { label: "Biaya Ongkir", color: "#0F6E56", bg: "#E1F5EE" },
-  { label: "Biaya Kartu Modem", color: "#0E7490", bg: "#E0F5FA" },
-  { label: "Biaya Pembelian Kuota", color: "#7C3AED", bg: "#F1EAFE" },
+  { label: "Biaya Kartu Modem", color: "#7A4FBF", bg: "#F1EBFB" },
+  { label: "Biaya Pembelian Kouta", color: "#7C3AED", bg: "#F1EAFE" },
 ];
 
 const ADMIN_PIN = "12345";
-const STORAGE_KEY = "reimburse_entries_v1";
+const STORAGE_KEY = "reimburse_entries_v1_area2";
 
-/* Tempel URL Web App Apps Script kamu di sini setelah deploy (Langkah 4).
-   Kalau dikosongkan, data tetap tersimpan lokal di browser saja (tidak tergabung). */
+/* === AREA 2 — Google Sheet khusus Area 2 ===
+   GANTI dengan URL Web App Apps Script dari SHEET AREA 2 (spreadsheet baru/terpisah untuk staff Area 2).
+   Deploy Apps Script-nya dulu di spreadsheet Area 2, lalu tempel URL "/exec" di bawah ini. */
 const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHP46f-yV5sGFpjH7AuNlr6owON9fCybDQ6biNll5VsFaHNIXmdYOwY5JgI36j66Wz/exec";
 
-/* Tempel URL "Publish to web" (format CSV) dari Google Sheets kamu di sini.
+/* GANTI dengan URL "Publish to web" (format CSV) dari Google Sheets AREA 2.
    File -> Share -> Publish to web -> pilih sheet -> CSV -> Publish -> copy link. */
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSZF8lQI8BwKO-n9lvf7cTBLSRgLBxL0-u0yJkMp0fGLSqAsWINTNWCJnkL52cDROK6xivVHHeVjFqa/pub?gid=672332227&single=true&output=csv";
 
 /* ===== state ===== */
-let DYNAMIC_OUTLETS = [];
 let entries = loadEntries();
-let form = { namaLengkap:"", kategori:"", outletQuery:"", titikLokasi:"", kodeOutlet:"", tanggalNota:"", nominal:"", notaBukti:"", notaNamaFile:"", keterangan:"" };
+let form = { namaLengkap:"", namaQuery:"", nik:"", namaLocked:false, kategori:"", outletQuery:"", titikLokasi:"", kodeOutlet:"", tanggalNota:"", nominal:"", notaBukti:"", notaNamaFile:"", keterangan:"" };
 let view = "staff";
 let filterKategori = "";
 let filterNama = "";
@@ -1006,52 +1241,49 @@ let sortBy = "terbaru";
 let filterTglMulai = "";
 let filterTglSampai = "";
 let filterTglJenis = "tanggalUpload";
-let sFilterKategori = "";
-let sFilterNama = "";
-let sSortBy = "terbaru";
+let statusFilterKategori = "";
+let statusFilterNama = "";
+let statusSortBy = "terbaru";
 
 /* ===== helpers ===== */
 function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
-const MONTHS_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONTH_MAP_ID = {
   jan:0, feb:1, mar:2, apr:3, mei:4, may:4, jun:5, jul:6,
   agu:7, aug:7, sep:8, okt:9, oct:9, nov:10, des:11, dec:11
 };
-
-function parseFlexibleDate(iso){
-  let d = new Date(iso);
-  if(!isNaN(d.getTime())) return d;
-  // fallback 1: format singkat dari Google Sheets, contoh: "31-Jul" atau "31-Jul-2026"
-  const m = String(iso).trim().match(/^(\d{1,2})[-\/ ]([A-Za-z]{3,})(?:[-\/ ](\d{2,4}))?$/);
+function parseFlexibleDate(raw){
+  const s = String(raw || "").trim();
+  let d = new Date(s);
+  if(!isNaN(d.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(s)) return d;
+  // format singkat dari Google Sheets, contoh: "31-Jul" atau "31-Jul-2026"
+  const m = s.match(/^(\d{1,2})[-\/ ]([A-Za-z]{3,})(?:[-\/ ](\d{2,4}))?$/);
   if(m){
     const day = parseInt(m[1], 10);
     const monIdx = MONTH_MAP_ID[m[2].toLowerCase().slice(0,3)];
     let year = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
     if(year < 100) year += 2000;
     if(monIdx !== undefined){
-      d = new Date(year, monIdx, day);
-      if(!isNaN(d.getTime())) return d;
+      const d2 = new Date(year, monIdx, day);
+      if(!isNaN(d2.getTime())) return d2;
     }
   }
-  // fallback 2: format angka DD/MM/YYYY atau DD-MM-YYYY (locale Google Sheets Indonesia)
-  const m2 = String(iso).trim().match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
+  // format angka DD/MM/YYYY atau DD-MM-YYYY (locale Google Sheets Indonesia)
+  const m2 = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
   if(m2){
     const day = parseInt(m2[1], 10);
     const month = parseInt(m2[2], 10) - 1;
     let year = parseInt(m2[3], 10);
     if(year < 100) year += 2000;
-    const d2 = new Date(year, month, day);
-    if(!isNaN(d2.getTime())) return d2;
+    const d3 = new Date(year, month, day);
+    if(!isNaN(d3.getTime())) return d3;
   }
   return d;
 }
-function formatTanggal(iso){
-  if(!iso) return "-";
-  const d = parseFlexibleDate(iso);
-  if(isNaN(d.getTime())) return String(iso); // tampilkan apa adanya kalau tetap gagal dibaca
-  const day = String(d.getDate()).padStart(2,"0");
-  const month = MONTHS_EN[d.getMonth()];
-  return day + "-" + month;
+function formatTanggal(raw){
+  if(!raw) return "-";
+  const d = parseFlexibleDate(raw);
+  if(isNaN(d.getTime())) return String(raw);
+  return d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
 }
 function formatTimestamp(iso){
   if(!iso) return "-";
@@ -1075,30 +1307,24 @@ function saveEntries(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
     return true;
   }catch(e){
-    console.error("Gagal menyimpan data", e);
-    return false;
+    console.error("Penyimpanan lokal penuh, mencoba tanpa cache foto...", e);
+    try{
+      const stripped = entries.map(en => ({ ...en, notaBukti: "" }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stripped));
+      entries = stripped;
+      return true;
+    }catch(e2){
+      console.error("Tetap gagal menyimpan data", e2);
+      return false;
+    }
   }
 }
 
 function showToast(msg, isError){
-  const existing = document.getElementById("centerToast");
-  if(existing) existing.remove();
- 
-  const el = document.createElement("div");
-  el.id = "centerToast";
-  el.className = "center-toast" + (isError ? " err" : "");
-  el.innerHTML = `
-    <div class="center-toast-icon">${isError ? "&#10060;" : "&#9989;"}</div>
-    <div class="center-toast-msg">${esc(msg)}</div>
-  `;
-  document.body.appendChild(el);
- 
-  requestAnimationFrame(() => el.classList.add("show"));
- 
-  setTimeout(() => {
-    el.classList.remove("show");
-    setTimeout(() => el.remove(), 250);
-  }, 2200);
+  const box = document.getElementById("toastBox");
+  const icon = isError ? "⚠️" : "✅";
+  box.innerHTML = `<div class="toast ${isError?'err':''}">${icon} ${esc(msg)}</div>`;
+  setTimeout(()=>{ box.innerHTML=""; }, 3200);
 }
 
 function compressImage(file, maxDim, quality){
@@ -1142,7 +1368,12 @@ function initSelects(){
 
 function renderHeaderRight(){
   const el = document.getElementById("headerRight");
-  document.getElementById("pageTitle").textContent = view === "admin" ? "Dashboard admin reimbursement" : "Reimbursement staff";
+  const titles = {
+    admin: "Dashboard admin reimbursement — Area 2",
+    status: "Status Upload Nota",
+    staff: "Reimbursement staff",
+  };
+  document.getElementById("pageTitle").textContent = titles[view] || titles.staff;
   if(view === "admin"){
     el.innerHTML = `
       <div style="display:flex; gap:8px; align-items:center;">
@@ -1153,16 +1384,19 @@ function renderHeaderRight(){
         <button type="button" class="btn-outline danger" id="exitAdminBtn">&#8592; Keluar admin</button>
       </div>`;
     document.getElementById("exitAdminBtn").onclick = () => { view = "staff"; render(); };
-    } else if(view === "status"){
-    el.innerHTML = `<button type="button" class="btn-outline" id="backToStaffBtn">&#8592; Kembali</button>`;
-    document.getElementById("backToStaffBtn").onclick = () => { view = "staff"; render(); };
+  } else if(view === "status"){
+    el.innerHTML = `<button type="button" class="btn-outline" id="statusExitBtn">&#8592; Kembali ke form</button>`;
+    document.getElementById("statusExitBtn").onclick = () => { view = "staff"; render(); };
   } else {
     el.innerHTML = `
       <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" class="btn-outline" id="statusLinkBtn">&#128203; Status Upload</button>
+        <button type="button" class="btn-outline" id="statusLinkBtn">&#128203; Status upload nota</button>
         <button type="button" class="btn-outline" id="adminLinkBtn">&#128274; Masuk admin</button>
       </div>`;
-    document.getElementById("statusLinkBtn").onclick = () => { view = "status"; render(); };
+    document.getElementById("statusLinkBtn").onclick = () => {
+      view = "status"; render();
+      handleLoadFromSheet("statusReloadBtn");
+    };
     document.getElementById("adminLinkBtn").onclick = () => {
       document.getElementById("pinOverlay").classList.remove("hidden");
       document.getElementById("pinInput").value = "";
@@ -1172,41 +1406,60 @@ function renderHeaderRight(){
   }
 }
 
-function render(){
-  document.getElementById("staffView").classList.toggle("hidden", view !== "staff");
-  document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
-  document.getElementById("statusView").classList.toggle("hidden", view !== "status");
-  document.getElementById("outletManageCard").classList.toggle("hidden", view !== "admin");
-  renderHeaderRight();
-  if(view === "admin"){ renderLedger(); renderOutletManageList(); }
-  if(view === "status") loadStatusView();
-}
-
-/* ===== nama staff autocomplete ===== */
-function renderNamaSuggestions(){
-  const q = form.namaLengkap.trim().toLowerCase();
-  const box = document.getElementById("namaSuggestBox");
+/* ===== staff name autocomplete + lock ===== */
+function renderStaffSuggestions(){
+  const q = form.namaQuery.trim().toLowerCase();
+  const box = document.getElementById("staffSuggestBox");
   if(!q){ box.classList.add("hidden"); box.innerHTML=""; return; }
-  const matches = STAFF.filter(s => s.nama.toLowerCase().includes(q)).slice(0,8);
+  const matches = STAFF.filter(s => s.nama.toLowerCase().includes(q) || s.nik.toLowerCase().includes(q)).slice(0,8);
   if(matches.length === 0){
-    box.innerHTML = `<div class="suggest-empty">Nama tidak ditemukan di daftar staff</div>`;
+    box.innerHTML = `<div class="suggest-empty">Nama tidak ditemukan</div>`;
     box.classList.remove("hidden");
     return;
   }
   box.innerHTML = matches.map(s => `
-    <div class="suggest-item" data-nama="${esc(s.nama)}">
+    <div class="suggest-item" data-nik="${esc(s.nik)}">
+      <span class="suggest-kode">${esc(s.nik)}</span>
       <span class="suggest-lokasi">${esc(s.nama)}</span>
     </div>`).join("");
   box.classList.remove("hidden");
   box.querySelectorAll(".suggest-item").forEach(item=>{
     item.addEventListener("mousedown", () => {
-      const nama = item.getAttribute("data-nama");
-      form.namaLengkap = nama;
-      saveDraft();
-      document.getElementById("f_nama").value = nama;
+      const nik = item.getAttribute("data-nik");
+      const s = STAFF.find(x => x.nik === nik);
+      if(!s) return;
+      form.namaLengkap = s.nama;
+      form.nik = s.nik;
+      form.namaLocked = true;
+      form.namaQuery = "";
+      document.getElementById("f_namaQuery").value = "";
       box.classList.add("hidden");
+      updateNamaLockUI();
+      saveDraft();
     });
   });
+}
+function updateNamaLockUI(){
+  const searchWrap = document.getElementById("f_namaSearchWrap");
+  const lockedWrap = document.getElementById("f_namaLockedWrap");
+  const display = document.getElementById("f_namaLockedDisplay");
+  if(form.namaLocked && form.namaLengkap){
+    searchWrap.classList.add("hidden");
+    lockedWrap.classList.remove("hidden");
+    display.textContent = form.namaLengkap;
+  } else {
+    searchWrap.classList.remove("hidden");
+    lockedWrap.classList.add("hidden");
+  }
+}
+
+function render(){
+  document.getElementById("staffView").classList.toggle("hidden", view !== "staff");
+  document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
+  document.getElementById("statusView").classList.toggle("hidden", view !== "status");
+  renderHeaderRight();
+  if(view === "admin") renderLedger();
+  if(view === "status") renderStatusLedger();
 }
 
 /* ===== outlet autocomplete ===== */
@@ -1214,7 +1467,7 @@ function renderOutletSuggestions(){
   const q = form.outletQuery.trim().toLowerCase();
   const box = document.getElementById("outletSuggestBox");
   if(!q){ box.classList.add("hidden"); box.innerHTML=""; return; }
-  const matches = getAllOutlets().filter(o => o.kode.toLowerCase().includes(q) || o.lokasi.toLowerCase().includes(q)).slice(0,8);
+  const matches = OUTLETS.filter(o => o.kode.toLowerCase().includes(q) || o.lokasi.toLowerCase().includes(q)).slice(0,8);
   if(matches.length === 0){
     box.innerHTML = `<div class="suggest-empty">Outlet tidak ditemukan</div>`;
     box.classList.remove("hidden");
@@ -1228,8 +1481,8 @@ function renderOutletSuggestions(){
   box.classList.remove("hidden");
   box.querySelectorAll(".suggest-item").forEach(item=>{
     item.addEventListener("mousedown", () => {
-       const kode = item.getAttribute("data-kode");
-      const o = getAllOutlets().find(x => x.kode === kode);
+      const kode = item.getAttribute("data-kode");
+      const o = OUTLETS.find(x => x.kode === kode);
       if(!o) return;
       form.outletQuery = outletLabel(o);
       form.kodeOutlet = o.kode;
@@ -1267,6 +1520,42 @@ function updateOutletFieldsVisibility(){
   }
 }
 
+/* ===== draft otomatis (anti reset saat pindah app) ===== */
+const DRAFT_KEY = "reimburse_draft_v1_area2";
+function saveDraft(){
+  try{ sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form)); }catch(e){}
+}
+function clearDraft(){
+  try{ sessionStorage.removeItem(DRAFT_KEY); }catch(e){}
+}
+function restoreDraft(){
+  try{
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if(!raw) return;
+    const draft = JSON.parse(raw);
+    if(draft.namaLocked && draft.namaLengkap){
+      const stillValid = STAFF.some(s => s.nama === draft.namaLengkap);
+      if(!stillValid){ clearDraft(); return; }
+    }
+    form = Object.assign(form, draft);
+    if(form.namaLocked && form.namaLengkap){
+      document.getElementById("f_namaQuery").value = "";
+    }
+    updateNamaLockUI();
+    document.getElementById("f_kategori").value = form.kategori || "";
+    updateOutletFieldsVisibility();
+    document.getElementById("f_outletQuery").value = form.outletQuery || "";
+    updateTitikLokasiDisplay();
+    document.getElementById("f_tanggalNota").value = form.tanggalNota || "";
+    document.getElementById("f_nominal").value = form.nominal ? Number(form.nominal).toLocaleString("id-ID") : "";
+    document.getElementById("f_keterangan").value = form.keterangan || "";
+    renderNotaArea();
+    if(form.namaLengkap || form.kategori || form.nominal || form.notaBukti){
+      showToast("Draft klaim sebelumnya dipulihkan otomatis");
+    }
+  }catch(e){ console.error("Gagal memulihkan draft", e); }
+}
+
 /* ===== nota upload ===== */
 function renderNotaArea(){
   const area = document.getElementById("uploadArea");
@@ -1282,6 +1571,7 @@ function renderNotaArea(){
     document.getElementById("removeNotaBtn").onclick = () => {
       form.notaBukti = ""; form.notaNamaFile = "";
       renderNotaArea();
+      saveDraft();
     };
   } else {
     area.innerHTML = `
@@ -1310,44 +1600,11 @@ async function handleNotaChange(ev){
     renderNotaArea();
   }
 }
-/* ===== draft otomatis (anti reset saat pindah app) ===== */
-const DRAFT_KEY = "reimburse_draft_v1";
-function saveDraft(){
-  try{ sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form)); }catch(e){}
-}
-function clearDraft(){
-  try{ sessionStorage.removeItem(DRAFT_KEY); }catch(e){}
-}
-function restoreDraft(){
-  try{
-    const raw = sessionStorage.getItem(DRAFT_KEY);
-    if(!raw) return;
-    const draft = JSON.parse(raw);
-    const namaValid = !draft.namaLengkap || STAFF.some(s => s.nama === draft.namaLengkap);
-    if(!namaValid){
-      clearDraft();
-      return;
-    }
-    form = Object.assign(form, draft);
-    document.getElementById("f_nama").value = form.namaLengkap || "";
-    document.getElementById("f_kategori").value = form.kategori || "";
-    updateOutletFieldsVisibility();
-    document.getElementById("f_outletQuery").value = form.outletQuery || "";
-    updateTitikLokasiDisplay();
-    document.getElementById("f_tanggalNota").value = form.tanggalNota || "";
-    document.getElementById("f_nominal").value = form.nominal ? Number(form.nominal).toLocaleString("id-ID") : "";
-    document.getElementById("f_keterangan").value = form.keterangan || "";
-    renderNotaArea();
-    if(form.namaLengkap || form.kategori || form.nominal || form.notaBukti){
-      showToast("Draft claim sebelumnya dipulihkan otomatis");
-    }
-  }catch(e){ console.error("Gagal memulihkan draft", e); }
-}
+
 /* ===== validation + submit ===== */
 function validate(){
   const errors = {};
-  const namaMatch = STAFF.some(s => s.nama === form.namaLengkap.trim());
-  if(!form.namaLengkap.trim() || !namaMatch) errors.nama = true;
+  if(!form.namaLocked || !form.namaLengkap.trim()) errors.nama = true;
   if(!form.kategori) errors.kategori = true;
   if(!CATEGORIES_WITHOUT_OUTLET.includes(form.kategori) && (!form.kodeOutlet || !form.titikLokasi)) errors.outlet = true;
   if(!form.tanggalNota) errors.tanggalNota = true;
@@ -1378,9 +1635,9 @@ function validate(){
 }
 
 function resetForm(){
-  form = { namaLengkap:"", kategori:"", outletQuery:"", titikLokasi:"", kodeOutlet:"", tanggalNota:"", nominal:"", notaBukti:"", notaNamaFile:"", keterangan:"" };
-  document.getElementById("f_nama").value = "";
-  document.getElementById("namaSuggestBox").classList.add("hidden");
+  form = { namaLengkap:"", namaQuery:"", nik:"", namaLocked:false, kategori:"", outletQuery:"", titikLokasi:"", kodeOutlet:"", tanggalNota:"", nominal:"", notaBukti:"", notaNamaFile:"", keterangan:"" };
+  document.getElementById("f_namaQuery").value = "";
+  updateNamaLockUI();
   document.getElementById("f_kategori").value = "";
   document.getElementById("f_outletQuery").value = "";
   document.getElementById("f_tanggalNota").value = "";
@@ -1420,84 +1677,70 @@ function parseNominal(str){
   const cleaned = String(str).replace(/[^0-9]/g, "");
   return Number(cleaned) || 0;
 }
-async function fetchAndSetEntriesFromSheet(){
-  if(!SHEET_CSV_URL || !SHEET_CSV_URL.startsWith("http")){
-    throw new Error("URL Google Sheets belum diatur, hubungi pembuat aplikasi");
-  }
-  const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
-  if(!res.ok) throw new Error("Gagal mengambil data (status " + res.status + ")");
-  const text = await res.text();
-  const rows = parseCSV(text);
-  if(rows.length < 2){ throw new Error("Data di Google Sheets kosong"); }
 
-  let headerRowIdx = rows.findIndex(r =>
-    r.some(cell => cell.trim().toLowerCase().includes("nama")) &&
-    r.some(cell => cell.trim().toLowerCase().includes("timestamp"))
-  );
-  if(headerRowIdx === -1) headerRowIdx = 0;
-
-  const header = rows[headerRowIdx].map(h => h.trim().toLowerCase());
-  const idx = {
-    timestamp: header.findIndex(h => h.includes("timestamp")),
-    nota: header.findIndex(h => h.includes("nota")),
-    nama: header.findIndex(h => h.includes("nama")),
-    kategori: header.findIndex(h => h.includes("kategori")),
-    lokasi: header.findIndex(h => h.includes("lokasi")),
-    tanggalNota: header.findIndex(h => h.includes("tanggal nota")),
-    nominal: header.findIndex(h => h.includes("nominal")),
-    keterangan: header.findIndex(h => h.includes("keterangan")),
-    outlet: header.findIndex(h => h.includes("outlet") || h.includes("kode")),
-  };
-
-  if(idx.nama === -1 || idx.timestamp === -1){
-    throw new Error("Format kolom di Google Sheets tidak dikenali (pastikan gid SHEET_CSV_URL mengarah ke sheet data claim)");
-  }
-
-  const loaded = rows.slice(headerRowIdx + 1)
-    .filter(r => {
-      const namaVal = idx.nama >= 0 ? (r[idx.nama] || "").trim() : "";
-      const tsVal = idx.timestamp >= 0 ? (r[idx.timestamp] || "").trim() : "";
-      const nomVal = idx.nominal >= 0 ? parseNominal(r[idx.nominal]) : 0;
-      return Boolean(namaVal && (tsVal || nomVal > 0));
-    })
-    .map((r, i) => {
-      const timestampRaw = idx.timestamp >= 0 ? (r[idx.timestamp] || "").trim() : "";
-      const tanggalUpload = timestampRaw ? timestampRaw.split(" ")[0] : "";
-      const parsedTs = parseFlexibleDate(timestampRaw);
-      const createdAtIso = !isNaN(parsedTs.getTime()) ? parsedTs.toISOString() : timestampRaw;
-      const notaRaw = idx.nota >= 0 ? (r[idx.nota] || "").trim() : "";
-      const driveIdMatch = notaRaw.match(/\/d\/([a-zA-Z0-9_-]+)/) || notaRaw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      const notaImageUrl = driveIdMatch ? `https://drive.google.com/thumbnail?id=${driveIdMatch[1]}&sz=w1200` : "";
-      return {
-        id: "sheet-" + i + "-" + (timestampRaw || i),
-        tanggalUpload: tanggalUpload,
-        createdAt: createdAtIso,
-        namaLengkap: idx.nama >= 0 ? (r[idx.nama] || "").trim() : "",
-        kategori: idx.kategori >= 0 ? (r[idx.kategori] || "").trim() : "",
-        titikLokasi: idx.lokasi >= 0 ? (r[idx.lokasi] || "").trim() : "",
-        kodeOutlet: idx.outlet >= 0 ? (r[idx.outlet] || "").trim() : "",
-        tanggalNota: idx.tanggalNota >= 0 ? (r[idx.tanggalNota] || "").trim() : "",
-        nominal: idx.nominal >= 0 ? parseNominal(r[idx.nominal]) : 0,
-        notaBukti: notaImageUrl,
-        notaNamaFile: notaRaw,
-        keterangan: idx.keterangan >= 0 ? (r[idx.keterangan] || "").trim() : "",
-      };
-    });
-
-  entries = loaded;
-  return loaded.length;
+function driveImageUrl(shareUrl){
+  if(!shareUrl) return "";
+  const m = String(shareUrl).match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if(!m) return "";
+  return "https://lh3.googleusercontent.com/d/" + m[1];
 }
 
-async function handleLoadFromSheet(){
-  const btn = document.getElementById("syncSheetBtn");
+async function handleLoadFromSheet(btnId){
+  btnId = btnId || "syncSheetBtn";
+  if(!SHEET_CSV_URL || !SHEET_CSV_URL.startsWith("http")){
+    showToast("URL Google Sheets belum diatur, hubungi pembuat aplikasi", true);
+    return;
+  }
+  const btn = document.getElementById(btnId);
   const originalText = btn.innerHTML;
   btn.innerHTML = "Memuat...";
   btn.disabled = true;
   try{
-    const count = await fetchAndSetEntriesFromSheet();
-    renderLedger();
+    const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+    if(!res.ok) throw new Error("Gagal mengambil data (status " + res.status + ")");
+    const text = await res.text();
+    const rows = parseCSV(text);
+    if(rows.length < 2){ showToast("Data di Google Sheets kosong", true); return; }
+
+    const header = rows[0].map(h => h.trim().toLowerCase());
+    const idx = {
+      timestamp: header.findIndex(h => h.includes("timestamp")),
+      nota: header.findIndex(h => h.includes("nota claim")),
+      nama: header.findIndex(h => h.includes("nama lengkap")),
+      kategori: header.findIndex(h => h.includes("kategori")),
+      lokasi: header.findIndex(h => h.includes("titik lokasi")),
+      tanggalNota: header.findIndex(h => h.includes("tanggal nota")),
+      nominal: header.findIndex(h => h.includes("nominal")),
+      keterangan: header.findIndex(h => h.includes("keterangan")),
+      outlet: header.findIndex(h => h.includes("kode outlet")),
+    };
+
+    const loaded = rows.slice(1)
+      .filter(r => r.some(cell => cell && cell.trim() !== ""))
+      .map((r, i) => {
+        const timestampRaw = idx.timestamp >= 0 ? r[idx.timestamp] : "";
+        const tanggalUpload = timestampRaw ? timestampRaw.split(" ")[0] : "";
+        const notaRaw = idx.nota >= 0 ? r[idx.nota] : "";
+        return {
+          id: "sheet-" + i + "-" + (timestampRaw || i),
+          tanggalUpload: tanggalUpload,
+          createdAt: timestampRaw ? timestampRaw.replace(" ", "T") : "",
+          namaLengkap: idx.nama >= 0 ? r[idx.nama] : "",
+          kategori: idx.kategori >= 0 ? r[idx.kategori] : "",
+          titikLokasi: idx.lokasi >= 0 ? r[idx.lokasi] : "",
+          kodeOutlet: idx.outlet >= 0 ? r[idx.outlet] : "",
+          tanggalNota: idx.tanggalNota >= 0 ? r[idx.tanggalNota] : "",
+          nominal: idx.nominal >= 0 ? parseNominal(r[idx.nominal]) : 0,
+          notaBukti: driveImageUrl(notaRaw),
+          notaNamaFile: notaRaw && notaRaw !== "-" ? "Lihat nota" : "",
+          keterangan: idx.keterangan >= 0 ? r[idx.keterangan] : "",
+        };
+      });
+
+    entries = loaded;
+    if(view === "status") renderStatusLedger(); else renderLedger();
     renderHeaderRight();
-    showToast("Berhasil memuat " + count + " klaim dari Google Sheets (semua staff)");
+    showToast("Berhasil memuat " + loaded.length + " klaim dari Google Sheets (semua staff)");
   }catch(err){
     console.error(err);
     showToast("Gagal memuat dari Google Sheets: " + err.message, true);
@@ -1506,6 +1749,7 @@ async function handleLoadFromSheet(){
     btn.disabled = false;
   }
 }
+
 function syncToSheet(record){
   if(!WEBAPP_URL || !WEBAPP_URL.startsWith("http")) return;
   const payload = {
@@ -1565,15 +1809,14 @@ function handleSubmit(ev){
         syncToSheet(record);
         btn.disabled = false;
         btnText.textContent = "Kirim klaim";
-       if(ok){
-        resetForm();
-        clearDraft();
-        showToast("Klaim berhasil disimpan");
-      } else {
+        if(ok){
+          resetForm();
+          clearDraft();
+          showToast("Klaim berhasil disimpan");
+        } else {
           entries.shift();
           showToast("Gagal menyimpan klaim, coba lagi", true);
         }
-        
       }catch(innerErr){
         console.error("Error saat menyimpan klaim:", innerErr);
         btn.disabled = false;
@@ -1597,21 +1840,21 @@ function getFiltered(){
     const q = filterNama.trim().toLowerCase();
     list = list.filter(e => (e.namaLengkap || "").toLowerCase().includes(q));
   }
- if(filterTglMulai){
-  const startD = new Date(filterTglMulai);
-  list = list.filter(e => {
-    const d = parseFlexibleDate(e[filterTglJenis]);
-    return !isNaN(d.getTime()) && d >= startD;
-  });
-}
-if(filterTglSampai){
-  const endD = new Date(filterTglSampai);
-  endD.setHours(23,59,59,999);
-  list = list.filter(e => {
-    const d = parseFlexibleDate(e[filterTglJenis]);
-    return !isNaN(d.getTime()) && d <= endD;
-  });
-}
+  if(filterTglMulai){
+    const startD = new Date(filterTglMulai);
+    list = list.filter(e => {
+      const d = parseFlexibleDate(e[filterTglJenis]);
+      return !isNaN(d.getTime()) && d >= startD;
+    });
+  }
+  if(filterTglSampai){
+    const endD = new Date(filterTglSampai);
+    endD.setHours(23,59,59,999);
+    list = list.filter(e => {
+      const d = parseFlexibleDate(e[filterTglJenis]);
+      return !isNaN(d.getTime()) && d <= endD;
+    });
+  }
   list = [...list];
   if(sortBy === "nama"){
     list.sort((a, b) => (a.namaLengkap || "").localeCompare(b.namaLengkap || ""));
@@ -1640,8 +1883,8 @@ function renderLedger(){
       <td>${formatTanggal(e.tanggalUpload)}</td>
       <td style="font-weight:500">${esc(e.namaLengkap)}</td>
       <td><span class="chip" style="color:${meta.color}; background:${meta.bg}">${esc(e.kategori)}</span></td>
-      <td>${esc(e.titikLokasi) || '<span style="color:#9AA8C0;">-</span>'}</td>
-      <td>${e.kodeOutlet ? `<span class="outlet-badge">${esc(e.kodeOutlet)}</span>` : '<span style="color:#9AA8C0; font-size:12px;">-</span>'}</td>
+      <td>${esc(e.titikLokasi)}</td>
+      <td><span class="outlet-badge">${esc(e.kodeOutlet)}</span></td>
       <td>${formatTanggal(e.tanggalNota)}</td>
       <td style="text-align:right; font-family:'IBM Plex Mono',monospace;">${formatRupiah(e.nominal)}</td>
       <td>${e.notaBukti ? `<img src="${e.notaBukti}" class="nota-thumb-small" data-preview="${e.id}" />` : '<span style="color:#A6A79C; font-size:12px;">-</span>'}</td>
@@ -1684,14 +1927,15 @@ function renderLedger(){
     });
   });
 }
-function getFilteredStatus(){
-  let list = sFilterKategori ? entries.filter(e => e.kategori === sFilterKategori) : entries;
-  if(sFilterNama.trim()){
-    const q = sFilterNama.trim().toLowerCase();
+
+function getStatusFiltered(){
+  let list = statusFilterKategori ? entries.filter(e => e.kategori === statusFilterKategori) : entries;
+  if(statusFilterNama.trim()){
+    const q = statusFilterNama.trim().toLowerCase();
     list = list.filter(e => (e.namaLengkap || "").toLowerCase().includes(q));
   }
   list = [...list];
-  if(sSortBy === "nama"){
+  if(statusSortBy === "nama"){
     list.sort((a, b) => (a.namaLengkap || "").localeCompare(b.namaLengkap || ""));
   } else {
     list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
@@ -1699,16 +1943,15 @@ function getFilteredStatus(){
   return list;
 }
 
-function renderStatusTable(){
-  const filtered = getFilteredStatus();
-  const total = filtered.reduce((s,e)=> s + (Number(e.nominal)||0), 0);
+function renderStatusLedger(){
+  const filtered = getStatusFiltered();
 
   const stub = document.getElementById("statusStubRow");
   stub.innerHTML = Array.from({length:40}).map(()=>'<span class="stub-dot"></span>').join("");
 
   const area = document.getElementById("statusTableArea");
   if(filtered.length === 0){
-    area.innerHTML = `<p class="empty-state">Belum ada klaim tercatat.</p>`;
+    area.innerHTML = `<p class="empty-state">Belum ada klaim tercatat. Klik "Muat Ulang" untuk memuat data terbaru.</p>`;
     return;
   }
 
@@ -1723,7 +1966,7 @@ function renderStatusTable(){
       <td>${e.kodeOutlet ? `<span class="outlet-badge">${esc(e.kodeOutlet)}</span>` : '<span style="color:#9AA8C0; font-size:12px;">-</span>'}</td>
       <td>${formatTanggal(e.tanggalNota)}</td>
       <td style="text-align:right; font-family:'IBM Plex Mono',monospace;">${formatRupiah(e.nominal)}</td>
-      <td>${e.notaBukti ? `<img src="${e.notaBukti}" class="nota-thumb-small" data-statuspreview="${e.id}" />` : '<span style="color:#A6A79C; font-size:12px;">-</span>'}</td>
+      <td>${e.notaBukti ? `<img src="${e.notaBukti}" class="nota-thumb-small" data-status-preview="${e.id}" />` : '<span style="color:#A6A79C; font-size:12px;">-</span>'}</td>
     </tr>`;
   }).join("");
 
@@ -1735,17 +1978,12 @@ function renderStatusTable(){
           <th>Tgl nota</th><th style="text-align:right;">Nominal</th><th>Nota</th>
         </tr></thead>
         <tbody>${rows}</tbody>
-        <tfoot><tr>
-          <td colspan="6" class="total-label">Total</td>
-          <td class="total-value" style="text-align:right;">${formatRupiah(total)}</td>
-          <td></td>
-        </tr></tfoot>
       </table>
     </div>`;
 
-  area.querySelectorAll("[data-statuspreview]").forEach(img=>{
+  area.querySelectorAll("[data-status-preview]").forEach(img=>{
     img.addEventListener("click", ()=>{
-      const e = entries.find(x=>x.id === img.getAttribute("data-statuspreview"));
+      const e = entries.find(x=>x.id === img.getAttribute("data-status-preview"));
       if(e){
         document.getElementById("previewImg").src = e.notaBukti;
         document.getElementById("previewOverlay").classList.remove("hidden");
@@ -1754,18 +1992,6 @@ function renderStatusTable(){
   });
 }
 
-async function loadStatusView(){
-  const area = document.getElementById("statusTableArea");
-  area.innerHTML = `<p class="empty-state">Memuat data terbaru dari Google Sheets...</p>`;
-  try{
-    await fetchAndSetEntriesFromSheet();
-  }catch(err){
-    console.error(err);
-    area.innerHTML = `<p class="empty-state">Gagal memuat data: ${esc(err.message)}</p>`;
-    return;
-  }
-  renderStatusTable();
-}
 function handleExport(){
   const filtered = getFiltered();
   if(filtered.length === 0){ showToast("Tidak ada data untuk diekspor", true); return; }
@@ -1791,94 +2017,11 @@ function handleExport(){
   showToast("File Excel sedang diunduh");
 }
 
-function renderOutletManageList(){
-  const box = document.getElementById("outletManageList");
-  if(DYNAMIC_OUTLETS.length === 0){
-    box.innerHTML = `<p style="color:#9AA8C0; font-size:13px;">Belum ada lokasi tambahan yang ditambahkan lewat dashboard.</p>`;
-    return;
-  }
-  box.innerHTML = `<p style="font-size:13px; color:#5B6B68; margin-bottom:6px;">Lokasi tambahan (${DYNAMIC_OUTLETS.length}):</p>` +
-    DYNAMIC_OUTLETS.map(o => `<span class="outlet-badge" style="margin:2px;">${esc(o.kode)} — ${esc(o.lokasi)}</span>`).join(" ");
-}
-
-async function handleAddOutlet(){
-  const kode = document.getElementById("newOutletKode").value.trim();
-  const lokasi = document.getElementById("newOutletLokasi").value.trim();
-  if(!kode || !lokasi){ showToast("Isi kode dan nama lokasi dulu", true); return; }
-  if(!WEBAPP_URL || !WEBAPP_URL.startsWith("http")){ showToast("URL Apps Script belum diatur", true); return; }
-
-  const btn = document.getElementById("addOutletBtn");
-  const originalText = btn.innerHTML;
-  btn.innerHTML = "Menyimpan...";
-  btn.disabled = true;
-  try{
-    const url = WEBAPP_URL + "?action=addOutlet&kode=" + encodeURIComponent(kode) + "&lokasi=" + encodeURIComponent(lokasi) + "&t=" + Date.now();
-    const res = await fetch(url);
-    const json = await res.json();
-    if(json.status !== "ok") throw new Error(json.message || "Gagal menambahkan lokasi");
-    await loadDynamicOutlets();
-    renderOutletManageList();
-    document.getElementById("newOutletKode").value = "";
-    document.getElementById("newOutletLokasi").value = "";
-    showToast("Lokasi berhasil ditambahkan");
-  }catch(err){
-    console.error(err);
-    showToast("Gagal: " + err.message, true);
-  }finally{
-    btn.innerHTML = originalText;
-    btn.disabled = false;
-  }
-}
- function sanitizeSheetName(name, used){
-  let base = String(name).replace(/[:\\/?*\[\]]/g, "").trim().slice(0,31) || "Sheet";
-  let candidate = base;
-  let i = 2;
-  while(used.has(candidate.toLowerCase())){
-    const suffix = " ("+i+")";
-    candidate = base.slice(0, 31 - suffix.length) + suffix;
-    i++;
-  }
-  used.add(candidate.toLowerCase());
-  return candidate;
-}
-
-function handleExportPerNama(){
-  const filtered = getFiltered();
-  if(filtered.length === 0){ showToast("Tidak ada data untuk diekspor", true); return; }
-
-  const grouped = {};
-  filtered.forEach(e=>{
-    const key = e.namaLengkap || "Tanpa Nama";
-    (grouped[key] = grouped[key] || []).push(e);
-  });
-
-  const wb = XLSX.utils.book_new();
-  const usedNames = new Set();
-  Object.keys(grouped).sort().forEach(nama=>{
-    const rows = grouped[nama].map(e => ({
-      "Timestamp": formatTimestamp(e.createdAt),
-      "Nota Claim": e.notaNamaFile ? "Lihat di aplikasi (" + e.notaNamaFile + ")" : "-",
-      "Nama Lengkap": e.namaLengkap,
-      "Kategori Claim": e.kategori,
-      "Titik Lokasi Sesuai Dashboard": e.titikLokasi,
-      "Tanggal Nota Claim": e.tanggalNota,
-      "Nominal Claim": Number(e.nominal)||0,
-      "Keterangan Lain Lain ( Opsional )": e.keterangan || "",
-      "Kode Outlet": e.kodeOutlet,
-    }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    ws["!cols"] = [{wch:20},{wch:26},{wch:22},{wch:20},{wch:30},{wch:16},{wch:16},{wch:28},{wch:12}];
-    XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(nama, usedNames));
-  });
-
-  XLSX.writeFile(wb, `reimbursement-per-staff-${todayISO()}.xlsx`);
-  showToast("File Excel per staff sedang diunduh");
-}
-
-const CATEGORY_EXPORT_ORDER = ["BBM", "Transportasi Umum", "Parkir", "Perlengkapan Display", "ATK", "Biaya Ongkir", "Biaya Kartu Modem", "Biaya Pembelian Kuota"];
+const CATEGORY_EXPORT_ORDER = ["BBM", "Transportasi Umum", "Parkir", "Perlengkapan Display", "ATK", "Biaya Ongkir", "Biaya Kartu Modem", "Biaya Pembelian Kouta"];
 const CM_TO_PX = 37.7952755906;
-const IMG_HEIGHT_PX = Math.round(8 * CM_TO_PX);     // 8 cm
-const IMG_WIDTH_PX = Math.round(6.57 * CM_TO_PX);   // 6.57 cm
+const EXPORT_SCALE = 0.85;
+const IMG_HEIGHT_PX = Math.round(8 * CM_TO_PX * EXPORT_SCALE);     // 8 cm x 85%
+const IMG_WIDTH_PX = Math.round(6.57 * CM_TO_PX * EXPORT_SCALE);   // 6.57 cm x 85%
 const ROW_HEIGHT_PX = 20; // perkiraan tinggi baris default Excel (15pt)
 
 function sortEntriesForPhotoExport(list){
@@ -1890,110 +2033,183 @@ function sortEntriesForPhotoExport(list){
     return (a.titikLokasi || "").localeCompare(b.titikLokasi || "");
   });
 }
-  
-async function urlToBase64(url){
-  const res = await fetch(url);
-  if(!res.ok) throw new Error("Gagal mengambil gambar dari " + url);
-  const blob = await res.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+
+function extractDriveId(url){
+  if(!url) return null;
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : null;
 }
-  async function driveImageToDataUrl(driveUrl){
-  const m = String(driveUrl).match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(driveUrl).match(/\/d\/([a-zA-Z0-9_-]+)/);
-  const id = m ? m[1] : null;
-  if(!id) throw new Error("ID Drive tidak ditemukan di URL");
-  const res = await fetch(WEBAPP_URL + "?action=getImage&id=" + id + "&t=" + Date.now());
-  const json = await res.json();
-  if(json.status !== "ok") throw new Error(json.message || "Gagal mengambil gambar dari Drive");
-  return "data:" + json.mime + ";base64," + json.base64;
+
+async function toEmbeddableImage(src){
+  if(!src) return null;
+  if(src.startsWith("data:")){
+    const base64 = src.split(",")[1];
+    const ext = src.includes("image/png") ? "png" : "jpeg";
+    return base64 ? { base64, ext } : null;
+  }
+  const fileId = extractDriveId(src);
+  if(fileId && WEBAPP_URL && WEBAPP_URL.startsWith("http")){
+    try{
+      const res = await fetch(WEBAPP_URL + "?action=getImage&id=" + encodeURIComponent(fileId));
+      const data = await res.json();
+      if(data.status === "ok" && data.base64){
+        const ext = (data.mimeType && data.mimeType.includes("png")) ? "png" : "jpeg";
+        return { base64: data.base64, ext };
+      }
+    }catch(err){
+      console.error("Gagal mengambil gambar via Apps Script:", src, err);
+    }
+  }
+  try{
+    const res = await fetch(src);
+    if(!res.ok) throw new Error("Gagal mengambil gambar (status " + res.status + ")");
+    const blob = await res.blob();
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+    const base64 = dataUrl.split(",")[1];
+    const ext = (blob.type && blob.type.includes("png")) ? "png" : "jpeg";
+    return base64 ? { base64, ext } : null;
+  }catch(err){
+    console.error("Gagal mengambil gambar dari URL:", src, err);
+    return null;
+  }
 }
-async function handleExportPhotoServer(){
+
+async function handleExportSheetPhoto(){
+  const btn = document.getElementById("exportSheetPhotoBtn");
+  const originalText = btn.innerHTML;
   if(!WEBAPP_URL || !WEBAPP_URL.startsWith("http")){
-    showToast("URL Apps Script belum diatur, hubungi pembuat aplikasi", true);
+    showToast("URL Google Sheets belum diatur", true);
     return;
   }
-  const btn = document.getElementById("exportPhotoServerBtn");
-  const originalText = btn.innerHTML;
-  btn.innerHTML = "Memproses di Google Sheets...";
   btn.disabled = true;
+  btn.textContent = "Menyusun foto...";
   try{
-    const res = await fetch(WEBAPP_URL + "?action=exportPhotos&t=" + Date.now());
-    const json = await res.json();
-    if(json.status !== "ok") throw new Error(json.message || "Gagal memproses");
-    showToast("Berhasil! " + json.count + " klaim tersusun di tab 'Export Foto Nota' di Google Sheets kamu");
+    const res = await fetch(WEBAPP_URL + "?action=exportPhotos");
+    const data = await res.json();
+    if(data.status === "ok"){
+      showToast("Berhasil menyusun " + data.count + " foto di Google Sheets");
+      if(data.sheetUrl) window.open(data.sheetUrl, "_blank");
+    } else {
+      showToast("Gagal: " + (data.message || "terjadi kesalahan"), true);
+    }
   }catch(err){
-    console.error(err);
-    showToast("Gagal memproses: " + err.message, true);
+    console.error("Gagal memanggil export foto ke sheet:", err);
+    showToast("Gagal menghubungi Google Sheets", true);
   }finally{
-    btn.innerHTML = originalText;
     btn.disabled = false;
+    btn.innerHTML = originalText;
   }
-}async function handleExportPhoto(){
+}
+
+async function handleExportPhoto(){
   const filtered = getFiltered();
   if(filtered.length === 0){ showToast("Tidak ada data untuk diekspor", true); return; }
   if(typeof ExcelJS === "undefined"){ showToast("Library ExcelJS gagal dimuat, cek koneksi internet", true); return; }
-  
 
   const btn = document.getElementById("exportPhotoBtn");
   const originalText = btn.innerHTML;
   btn.innerHTML = "Menyiapkan file...";
   btn.disabled = true;
 
+  const COLS_PER_ROW = 3;
+  const VOUCHER_IMG_WIDTH_PX = 281;   // ~7.43 cm
+  const VOUCHER_IMG_HEIGHT_PX = 302;  // ~8 cm
+  const IMAGE_TO_CAPTION_GAP = 16;    // baris kosong antara foto dan caption
+  const GROUP_SPACING = 2;            // baris kosong setelah caption sebelum grup foto berikutnya
+
+  function shortTanggal(raw){
+    const s = String(raw || "").trim();
+    let d;
+    if(/^\d{4}-\d{2}-\d{2}/.test(s)) d = new Date(s);
+    else if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)){
+      const [dd,mm,yyyy] = s.split("/").map(Number);
+      d = new Date(yyyy, mm-1, dd);
+    } else d = new Date(s);
+    if(isNaN(d.getTime())) return s;
+    const bulan = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+    return d.getDate() + "-" + bulan[d.getMonth()];
+  }
+
+  function sheetNameFor(nama, used){
+    let base = String(nama || "Tanpa Nama").replace(/[\\/*?:[\]]/g, "").trim().slice(0, 31) || "Staff";
+    let name = base, i = 2;
+    while(used.has(name)){
+      const suffix = " (" + i + ")";
+      name = base.slice(0, 31 - suffix.length) + suffix;
+      i++;
+    }
+    used.add(name);
+    return name;
+  }
+
   try{
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet("Lampiran Nota");
-    sheet.getColumn(1).width = 34;
-    sheet.getColumn(2).width = 26;
-    sheet.getColumn(3).width = 16;
-    sheet.getColumn(4).width = 16;
+    const usedNames = new Set();
 
-    let r = 1; // baris ExcelJS 1-based
+    const byStaff = new Map();
+    for(const e of filtered){
+      const key = e.namaLengkap || "Tanpa Nama";
+      if(!byStaff.has(key)) byStaff.set(key, []);
+      byStaff.get(key).push(e);
+    }
 
-    for(const kategori of CATEGORY_EXPORT_ORDER){
-      const group = sortEntriesForPhotoExport(filtered.filter(e => e.kategori === kategori));
-      if(group.length === 0) continue;
+    const knownCategories = new Set(CATEGORY_EXPORT_ORDER);
 
-      const meta = kategoriMeta(kategori);
-      const headerRow = sheet.getRow(r);
-      headerRow.getCell(1).value = kategori.toUpperCase() + " (" + group.length + " klaim)";
-      sheet.mergeCells(r, 1, r, 4);
-      headerRow.getCell(1).font = { bold: true, size: 13, color: { argb: "FFFFFFFF" } };
-      headerRow.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E56A0" } };
-      headerRow.height = 22;
-      r += 1;
+    for(const [nama, list] of byStaff){
+      const sheet = workbook.addWorksheet(sheetNameFor(nama, usedNames));
+      sheet.getColumn(1).width = 13;
 
-      for(const e of group){
-        const infoRow = sheet.getRow(r);
-        infoRow.getCell(1).value = "Nama: " + e.namaLengkap;
-        infoRow.getCell(2).value = (e.kodeOutlet ? e.kodeOutlet + " - " : "") + e.titikLokasi;
-        infoRow.getCell(3).value = "Nota: " + formatTanggal(e.tanggalNota);
-        infoRow.getCell(4).value = formatRupiah(e.nominal);
-        infoRow.font = { size: 10.5 };
-        infoRow.height = 18;
-        r += 1;
+      const total = list.reduce((sum, e) => sum + (Number(e.nominal) || 0), 0);
+      sheet.getCell("A1").value = "Nama";
+      sheet.getCell("B1").value = ": " + nama;
+      sheet.getCell("G1").value = "Total Klaim";
+      sheet.getCell("H1").value = "Rp " + total.toLocaleString("id-ID");
+      sheet.getCell("A2").value = "Area";
+      sheet.getCell("B2").value = ": ";
 
-        if(e.notaBukti){
+      const sorted = [];
+      for(const kategori of CATEGORY_EXPORT_ORDER){
+        sorted.push(...sortEntriesForPhotoExport(list.filter(e => e.kategori === kategori)));
+      }
+      sorted.push(...list.filter(e => !knownCategories.has(e.kategori)));
+
+      let r = 4; // baris pertama grup foto (Excel 1-based)
+      for(let i = 0; i < sorted.length; i += COLS_PER_ROW){
+        const chunk = sorted.slice(i, i + COLS_PER_ROW);
+
+        for(let c = 0; c < chunk.length; c++){
+          const e = chunk[c];
+          if(!e.notaBukti) continue;
           try{
-           let dataUrl = e.notaBukti;
-        if(dataUrl.startsWith("http")){
-       dataUrl = await urlToBase64(dataUrl);
-     }
-      const base64 = dataUrl.split(",")[1];
-     const ext = dataUrl.includes("image/png") ? "png" : "jpeg";
-     const imageId = workbook.addImage({ base64, extension: ext });
+            const img = await toEmbeddableImage(e.notaBukti);
+            if(img){
+              const imageId = workbook.addImage({ base64: img.base64, extension: img.ext });
+              sheet.addImage(imageId, {
+                tl: { col: c * 3, row: r - 1 },
+                ext: { width: VOUCHER_IMG_WIDTH_PX, height: VOUCHER_IMG_HEIGHT_PX },
+              });
+            }
           }catch(imgErr){
             console.error("Gagal menyisipkan gambar untuk", e.namaLengkap, imgErr);
           }
-          const imageRows = Math.ceil(IMG_HEIGHT_PX / ROW_HEIGHT_PX);
-          r += imageRows;
         }
-        r += 1; // baris spasi antar klaim
+
+        const captionRowIdx = r + IMAGE_TO_CAPTION_GAP;
+        const captionRow = sheet.getRow(captionRowIdx);
+        for(let c = 0; c < chunk.length; c++){
+          const e = chunk[c];
+          const lokasi = (e.kodeOutlet ? e.kodeOutlet + " - " : "") + e.titikLokasi;
+          captionRow.getCell(c * 3 + 1).value = lokasi;
+          captionRow.getCell(c * 3 + 2).value = shortTanggal(e.tanggalNota);
+          captionRow.getCell(c * 3 + 3).value = Number(e.nominal) || 0;
+        }
+        r = captionRowIdx + GROUP_SPACING;
       }
-      r += 1; // baris spasi antar kategori
     }
 
     const buffer = await workbook.xlsx.writeBuffer();
@@ -2003,116 +2219,12 @@ async function handleExportPhotoServer(){
     const stamp = todayISO();
     const suffix = (filterKategori ? "-" + filterKategori.replace(/\s+/g,"") : "") + (filterNama.trim() ? "-" + filterNama.trim().replace(/\s+/g,"") : "");
     a.href = url;
-    a.download = `reimbursement-foto-nota-${stamp}${suffix}.xlsx`;
+    a.download = `reimbursement-voucher-per-staff-${stamp}${suffix}.xlsx`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast("File Excel dengan foto sedang diunduh");
-  }catch(err){
-    console.error(err);
-    showToast("Gagal membuat file, coba lagi", true);
-  }finally{
-    btn.innerHTML = originalText;
-    btn.disabled = false;
-  }
-}
- async function handleExportPhotoVoucher(){
-  const filtered = getFiltered();
-  if(filtered.length === 0){ showToast("Tidak ada data untuk diekspor", true); return; }
-  if(typeof ExcelJS === "undefined"){ showToast("Library ExcelJS gagal dimuat, cek koneksi internet", true); return; }
-
-  const btn = document.getElementById("exportPhotoVoucherBtn");
-  const originalText = btn.innerHTML;
-  btn.innerHTML = "Menyiapkan file...";
-  btn.disabled = true;
-
-  try{
-    const grouped = {};
-    filtered.forEach(e=>{
-      const key = e.namaLengkap || "Tanpa Nama";
-      (grouped[key] = grouped[key] || []).push(e);
-    });
-
-    const workbook = new ExcelJS.Workbook();
-    const usedNames = new Set();
-    const COLS_PER_PHOTO = 3;
-    const PHOTOS_PER_ROW = 3;
-    const COL_WIDTH_CHARS = 13;
-    const PX_PER_CHAR = 7.2;
-    const photoWidthPx = COLS_PER_PHOTO * COL_WIDTH_CHARS * PX_PER_CHAR;
-    const imageRows = Math.ceil(IMG_HEIGHT_PX / ROW_HEIGHT_PX);
-    const FONT = { name: "Calibri", size: 15 };
-
-    for(const nama of Object.keys(grouped).sort()){
-      const sheet = workbook.addWorksheet(sanitizeSheetName(nama, usedNames));
-      sheet.views = [{ state: "normal", zoomScale: 85 }];
-      for(let c=1; c<=COLS_PER_PHOTO*PHOTOS_PER_ROW; c++){ sheet.getColumn(c).width = COL_WIDTH_CHARS; }
-
-      const totalNominal = grouped[nama].reduce((s,e)=> s + (Number(e.nominal)||0), 0);
-
-      sheet.getCell(1,1).value = "Nama"; sheet.getCell(1,1).font = FONT;
-      sheet.getCell(1,2).value = ": " + nama; sheet.getCell(1,2).font = FONT;
-      sheet.getCell(2,1).value = "Area"; sheet.getCell(2,1).font = FONT;
-      sheet.getCell(2,2).value = ": "; sheet.getCell(2,2).font = FONT;
-      sheet.getCell(1,7).value = "Total Klaim"; sheet.getCell(1,7).font = FONT;
-      sheet.getCell(1,8).value = formatRupiah(totalNominal); sheet.getCell(1,8).font = FONT;
-
-      let group = [];
-CATEGORY_EXPORT_ORDER.forEach(kategori=>{
-  const inCategory = grouped[nama].filter(e => e.kategori === kategori);
-  group = group.concat(sortEntriesForPhotoExport(inCategory));
-});
-      let r = 4;
-
-      for(let i=0; i<group.length; i+=PHOTOS_PER_ROW){
-        const chunk = group.slice(i, i+PHOTOS_PER_ROW);
-        const rowStart = r;
-
-        for(let j=0; j<chunk.length; j++){
-          const e = chunk[j];
-          const c0 = 1 + j*COLS_PER_PHOTO;
-
-          if(e.notaBukti){
-            try{
-              let dataUrl = e.notaBukti;
-              if(dataUrl.startsWith("http")) dataUrl = await driveImageToDataUrl(dataUrl);
-              const base64 = dataUrl.split(",")[1];
-              const ext = dataUrl.includes("image/png") ? "png" : "jpeg";
-              const imageId = workbook.addImage({ base64, extension: ext });
-              sheet.addImage(imageId, {
-                tl: { col: c0-1, row: rowStart-1 },
-                ext: { width: photoWidthPx, height: IMG_HEIGHT_PX }
-              });
-            }catch(imgErr){
-              console.error("Gagal menyisipkan gambar:", imgErr);
-            }
-          }
-
-          const capRow = rowStart + imageRows;
-          sheet.getCell(capRow, c0).value = e.titikLokasi || "-";
-          sheet.getCell(capRow, c0).font = FONT;
-          sheet.getCell(capRow, c0+1).value = formatTanggal(e.tanggalNota);
-          sheet.getCell(capRow, c0+1).font = FONT;
-          sheet.getCell(capRow, c0+2).value = Number(e.nominal)||0;
-          sheet.getCell(capRow, c0+2).font = FONT;
-        }
-
-        r = rowStart + imageRows + 1 + 1; // foto + 1 baris caption + 1 spasi
-      }
-    }
-
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `reimbursement-voucher-per-staff-${todayISO()}.xlsx`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("File voucher per staff sedang diunduh");
+    showToast("File Excel per staff sedang diunduh");
   }catch(err){
     console.error(err);
     showToast("Gagal membuat file, coba lagi", true);
@@ -2272,7 +2384,15 @@ function renderDupResults(){
   }
   box.innerHTML = html;
 }
-
+async function driveImageToDataUrl(driveUrl){
+  const m = String(driveUrl).match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(driveUrl).match(/\/d\/([a-zA-Z0-9_-]+)/);
+  const id = m ? m[1] : null;
+  if(!id) throw new Error("ID Drive tidak ditemukan di URL");
+  const res = await fetch(WEBAPP_URL + "?action=getImage&id=" + id + "&t=" + Date.now());
+  const json = await res.json();
+  if(json.status !== "ok") throw new Error(json.message || "Gagal mengambil gambar dari Drive");
+  return "data:" + (json.mime || json.mimeType || "image/jpeg") + ";base64," + json.base64;
+}
 async function handleCheckDuplicates(){
   const overlay = document.getElementById("dupOverlay");
   const prog = document.getElementById("dupProgress");
@@ -2341,18 +2461,444 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => {
   if(ev.target && ev.target.id === "dupOnlyDiff") renderDupResults();
 });
+ /* ===== rekap final ===== */
+const REKAP_KEY = "reimburse_rekap_v1";
+const REKAP_SIGN = [
+  { label: "Prepared by,", nama: "Diki Aprihermawan", jabatan: "Admin Operational" },
+  { label: "Checked by,",  nama: "Awan Hermawan",     jabatan: "Ass Manager OPR" },
+  { label: "Approved by,", nama: "Alex Yong",         jabatan: "Manager Operational" },
+];
+const REKAP_COL_NAMES = ["BBM", "Transport Fee", "Parking", "Display", "ATK", "Courier Service", "Lainnya"];
+const REKAP_CAT_COL = {
+  "BBM": 0, "Transportasi Umum": 1, "Parkir": 2, "Perlengkapan Display": 3,
+  "ATK": 4, "Biaya Ongkir": 5, "Biaya Kartu Modem": 6, "Biaya Pembelian Kuota": 6
+};
+const MONTHS_FULL_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const ROMAN_MONTH = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+const REKAP_DEFAULT = {
+  nomorDasar: "104",
+  groups: [
+    { id: "g1", bank: "BNI",     suffix: "",  kelompok: "" },
+    { id: "g2", bank: "BSI",     suffix: "A", kelompok: "" },
+    { id: "g3", bank: "Mandiri", suffix: "B", kelompok: "Back Office" },
+    { id: "g4", bank: "Mandiri", suffix: "M", kelompok: "" },
+  ],
+  assign: {}
+};
+let rekapCfg = null;
+let rekapStaffNames = [];
+
+function loadRekapCfg(){
+  try{
+    const raw = localStorage.getItem(REKAP_KEY);
+    if(raw){
+      const c = JSON.parse(raw);
+      if(c && Array.isArray(c.groups)) return { nomorDasar: c.nomorDasar || "", groups: c.groups, assign: c.assign || {} };
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(REKAP_DEFAULT));
+}
+function saveRekapCfg(){
+  try{ localStorage.setItem(REKAP_KEY, JSON.stringify(rekapCfg)); }catch(e){}
+}
+function formatPeriodeID(d1, d2){
+  if(!d1 || !d2 || isNaN(d1.getTime()) || isNaN(d2.getTime())) return "";
+  if(d1 > d2){ const t = d1; d1 = d2; d2 = t; }
+  const sameYear = d1.getFullYear() === d2.getFullYear();
+  const sameMonth = sameYear && d1.getMonth() === d2.getMonth();
+  if(sameMonth) return d1.getDate() + " - " + d2.getDate() + " " + MONTHS_FULL_ID[d2.getMonth()] + " " + d2.getFullYear();
+  if(sameYear) return d1.getDate() + " " + MONTHS_FULL_ID[d1.getMonth()] + " - " + d2.getDate() + " " + MONTHS_FULL_ID[d2.getMonth()] + " " + d2.getFullYear();
+  return d1.getDate() + " " + MONTHS_FULL_ID[d1.getMonth()] + " " + d1.getFullYear() + " - " + d2.getDate() + " " + MONTHS_FULL_ID[d2.getMonth()] + " " + d2.getFullYear();
+}
+
+/* satu staff -> baris-baris rekap (digabung per outlet) */
+function rekapBuildRows(list){
+  const sorted = list.slice().sort((a, b) => {
+    const da = parseFlexibleDate(a.tanggalNota), db = parseFlexibleDate(b.tanggalNota);
+    return (isNaN(da.getTime()) ? 0 : da.getTime()) - (isNaN(db.getTime()) ? 0 : db.getTime());
+  });
+  const rows = [];
+  const byOutlet = {};
+  const newRow = (kode, lokasi) => ({ kode: kode, lokasi: lokasi, ket: [], amt: [0,0,0,0,0,0,0] });
+  sorted.forEach(e => {
+    const col = REKAP_CAT_COL[e.kategori] !== undefined ? REKAP_CAT_COL[e.kategori] : 6;
+    const note = (e.keterangan || "").trim();
+    let label;
+    if(e.kategori === "BBM" || e.kategori === "Parkir") label = e.kategori;
+    else if(e.kategori === "Transportasi Umum") label = "Biaya Transportasi";
+    else label = note || e.kategori;
+    let row;
+    if(e.kodeOutlet){
+      row = byOutlet[e.kodeOutlet];
+      if(!row){ row = newRow(e.kodeOutlet, e.titikLokasi || ""); byOutlet[e.kodeOutlet] = row; rows.push(row); }
+    } else {
+      row = newRow("", note || e.titikLokasi || "-");
+      rows.push(row);
+    }
+    row.amt[col] += Number(e.nominal) || 0;
+    if(row.ket.indexOf(label) === -1) row.ket.push(label);
+  });
+  const prio = k => (k === "BBM" ? 0 : k === "Parkir" ? 1 : 2);
+  rows.forEach(r => { r.ket = r.ket.map((k, i) => ({ k: k, i: i })).sort((a, b) => prio(a.k) - prio(b.k) || a.i - b.i).map(x => x.k); });
+  return rows;
+}
+
+function rekapFillSheet(ws, head, blocks){
+  const MONEY = '_-* #,##0_-;\\-* #,##0_-;_-* "-"??_-;_-@_-';
+  const thin = { style: "thin" };
+  const border = { top: thin, left: thin, bottom: thin, right: thin };
+  [28, 12, 46, 34, 13, 14, 13, 13, 13, 15, 13, 15, 22].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+
+  [["Periode ", ": " + head.periode], ["Nomor ", ": " + head.nomor], ["Bank ", ": " + head.bank]].forEach((p, i) => {
+    ws.getCell(2 + i, 1).value = p[0];
+    ws.getCell(2 + i, 1).alignment = { horizontal: "center" };
+    ws.getCell(2 + i, 3).value = p[1];
+  });
+
+  ["Nama Staf", "Kode Outlet", "Lokasi", "Keterangan"].concat(REKAP_COL_NAMES, ["Total", "No Rekening"]).forEach((h, i) => {
+    const c = ws.getCell(6, i + 1);
+    c.value = h; c.font = { bold: true };
+    c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    c.border = border;
+  });
+  ws.getRow(6).height = 27;
+
+  const colL = c => String.fromCharCode(64 + c);
+  let r = 7;
+  const subtotalRows = [];
+  let grand = 0;
+
+  blocks.forEach(b => {
+    const first = r;
+   const nrek = NOREK[b.nama] ? String(NOREK[b.nama]) : "";
+    const colSums = [0,0,0,0,0,0,0];
+   const nr = NOREK[b.nama];
+   if(nr){
+  const nc = ws.getCell(r, 13);
+  nc.value = String(nr);
+  nc.numFmt = "@";
+  nc.alignment = { horizontal: "center" };
+  }
+    b.rows.forEach(row => {
+      const rowTotal = row.amt.reduce((a, x) => a + x, 0);
+      ws.getCell(r, 1).value = b.nama;
+      ws.getCell(r, 2).value = row.kode;
+      ws.getCell(r, 3).value = row.lokasi;
+      ws.getCell(r, 4).value = row.ket.join(", ");
+      row.amt.forEach((v, i) => {
+        colSums[i] += v;
+        if(v > 0) ws.getCell(r, 5 + i).value = v;
+      });
+            ws.getCell(r, 12).value = { formula: "SUM(E" + r + ":K" + r + ")", result: rowTotal };
+      if(nrek){
+        ws.getCell(r, 13).value = nrek;
+        ws.getCell(r, 13).numFmt = "@";
+      }
+      for(let c = 1; c <= 13; c++){
+        const cell = ws.getCell(r, c);
+        cell.border = border;
+        if(c >= 5 && c <= 12) cell.numFmt = MONEY;
+        if(c === 1 || c === 2 || c === 13) cell.alignment = { horizontal: "center", vertical: "middle" };
+        if(c === 3 || c === 4) cell.alignment = { vertical: "middle", wrapText: true };
+      }      r++;
+    });
+    const last = r - 1;
+    const staffTotal = colSums.reduce((a, x) => a + x, 0);
+    ws.getCell(r, 1).value = b.nama;
+    for(let c = 5; c <= 11; c++){
+      ws.getCell(r, c).value = { formula: "SUM(" + colL(c) + first + ":" + colL(c) + last + ")", result: colSums[c - 5] };
+    }
+    ws.getCell(r, 12).value = { formula: "SUM(L" + first + ":L" + last + ")", result: staffTotal };
+    if(nrek){
+  const nc = ws.getCell(r, 13);
+  nc.value = nrek;
+  nc.numFmt = "@";
+  nc.alignment = { horizontal: "center" };
+}
+   for(let c = 1; c <= 13; c++){
+      const cell = ws.getCell(r, c);
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFF00" } };
+      cell.border = border;
+      cell.font = { bold: true };
+      if(c >= 5 && c <= 12) cell.numFmt = MONEY;
+      if(c === 1) cell.alignment = { horizontal: "center" };
+    }
+    subtotalRows.push(r);
+    grand += staffTotal;
+    r++;
+  });
+
+  ws.mergeCells(r, 5, r, 11);
+  const tl = ws.getCell(r, 5);
+  tl.value = "TOTAL KESELURUHAN";
+  tl.font = { bold: true, size: 14 };
+  tl.alignment = { horizontal: "center", vertical: "middle" };
+  for(let c = 5; c <= 12; c++) ws.getCell(r, c).border = border;
+  const gt = ws.getCell(r, 12);
+  gt.value = { formula: subtotalRows.map(x => "L" + x).join("+"), result: grand };
+  gt.font = { bold: true, size: 12 };
+  gt.numFmt = MONEY;
+  ws.getRow(r).height = 22;
+
+  const sr = r + 2;
+  [3, 6, 10].forEach((col, i) => {
+    const s = REKAP_SIGN[i];
+    const a = ws.getCell(sr, col);        a.value = s.label;  a.font = { bold: true }; a.alignment = { horizontal: "center" };
+    const n = ws.getCell(sr + 8, col);    n.value = s.nama;   n.font = { bold: true, size: 12 }; n.alignment = { horizontal: "center" };
+    const j = ws.getCell(sr + 9, col);    j.value = s.jabatan; j.alignment = { horizontal: "center" };
+  });
+
+  ws.views = [{ state: "frozen", ySplit: 6, zoomScale: 85 }];
+  ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+}
+function sanitizeSheetName(name, usedNames) {
+  let clean = String(name || 'Sheet')
+    .replace(/[:\\\/\?\*\[\]]/g, ' ')
+    .replace(/^'+|'+$/g, '')
+    .trim()
+    .substring(0, 31) || 'Sheet';
+
+  if (usedNames) {
+    let base = clean, i = 2;
+    while (usedNames.has(clean.toLowerCase())) {
+      const suffix = ' (' + i++ + ')';
+      clean = base.substring(0, 31 - suffix.length) + suffix;
+    }
+    usedNames.add(clean.toLowerCase());
+  }
+  return clean;
+}
+function rekapReadCfg(){
+  return {
+    periode: document.getElementById("rekapPeriode").value.trim(),
+    nomorDasar: document.getElementById("rekapNomorDasar").value.trim(),
+    bulanTahun: document.getElementById("rekapBulanTahun").value.trim(),
+    groups: rekapCfg.groups,
+    assign: rekapCfg.assign || {}
+  };
+}
+
+function rekapPlan(list, cfg){
+  const byStaff = {};
+  list.forEach(e => {
+    const n = (e.namaLengkap || "").trim() || "Tanpa Nama";
+    (byStaff[n] = byStaff[n] || []).push(e);
+  });
+  const groupIds = new Set(cfg.groups.map(g => g.id));
+  const bucket = {};
+  Object.keys(byStaff).sort((a, b) => a.localeCompare(b)).forEach(n => {
+    const gid = groupIds.has(cfg.assign[n]) ? cfg.assign[n] : "_none";
+    (bucket[gid] = bucket[gid] || []).push(n);
+  });
+  const used = new Set();
+  const sheets = [];
+  cfg.groups.concat([{ id: "_none", bank: "-", suffix: "", kelompok: "", unassigned: true }]).forEach(g => {
+    const names = bucket[g.id];
+    if(!names || !names.length) return;
+    const nomor = g.unassigned ? "-" : (cfg.nomorDasar + g.suffix + "/PR/" + cfg.bulanTahun + (g.kelompok ? "  ( " + g.kelompok + " )" : ""));
+    const title = g.unassigned ? "Belum diatur" : (cfg.nomorDasar + g.suffix + " (" + g.bank + (g.kelompok ? " - " + g.kelompok : "") + ")");
+    sheets.push({
+      title: sanitizeSheetName(title, used),
+      nomor: nomor,
+      bank: g.bank,
+      blocks: names.map(n => ({ nama: n, rows: rekapBuildRows(byStaff[n]) }))
+    });
+  });
+  return { sheets: sheets, unassigned: (bucket._none || []).length };
+}
+
+function rekapBuildWorkbook(ExcelJSLib, list, cfg){
+  const wb = new ExcelJSLib.Workbook();
+  const plan = rekapPlan(list, cfg);
+  plan.sheets.forEach(s => {
+    const ws = wb.addWorksheet(s.title);
+    rekapFillSheet(ws, { periode: cfg.periode, nomor: s.nomor, bank: s.bank }, s.blocks);
+  });
+  return { workbook: wb, sheets: plan.sheets.length, unassigned: plan.unassigned };
+}
+function renderRekapGroups(){
+  const box = document.getElementById("rekapGroups");
+  box.innerHTML = rekapCfg.groups.map((g, i) => `
+    <div style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap; align-items:center;">
+      <input class="filter-select" data-rk="bank" data-i="${i}" value="${esc(g.bank)}" placeholder="Bank" style="width:120px;" />
+      <input class="filter-select" data-rk="suffix" data-i="${i}" value="${esc(g.suffix)}" placeholder="Akhiran nomor" style="width:110px;" />
+      <input class="filter-select" data-rk="kelompok" data-i="${i}" value="${esc(g.kelompok)}" placeholder="Kelompok (opsional)" style="width:170px;" />
+      <button type="button" class="delete-btn" data-rk-del="${i}" title="Hapus kelompok">&#128465;</button>
+    </div>`).join("");
+}
+function renderRekapStaff(){
+  const list = getFiltered();
+  const totals = {};
+  list.forEach(e => {
+    const n = (e.namaLengkap || "").trim() || "Tanpa Nama";
+    totals[n] = (totals[n] || 0) + (Number(e.nominal) || 0);
+  });
+  rekapStaffNames = Object.keys(totals).sort((a, b) => a.localeCompare(b));
+  const opts = selected => `<option value="">- belum diatur -</option>` + rekapCfg.groups.map(g =>
+    `<option value="${esc(g.id)}"${g.id === selected ? " selected" : ""}>${esc((rekapCfg.nomorDasar || "") + g.suffix + " - " + (g.bank || "?") + (g.kelompok ? " (" + g.kelompok + ")" : ""))}</option>`
+  ).join("");
+  document.getElementById("rekapStaffList").innerHTML = rekapStaffNames.map((n, i) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid #E7EEF6;">
+      <span style="font-size:13px; flex:1; min-width:0;">${esc(n)} <span style="color:#66748C; font-size:12px;">${formatRupiah(totals[n])}</span></span>
+      <select class="filter-select" data-rk-staff="${i}" style="max-width:220px;">${opts(rekapCfg.assign[n])}</select>
+    </div>`).join("");
+  const total = list.reduce((s, e) => s + (Number(e.nominal) || 0), 0);
+  document.getElementById("rekapSummary").textContent = list.length + " klaim, " + rekapStaffNames.length + " staff, total " + formatRupiah(total);
+}
+function openRekap(){
+  const list = getFiltered();
+  if(list.length === 0){
+    showToast("Tidak ada data. Muat data dari Google Sheets dan atur filter dulu", true);
+    return;
+  }
+  rekapCfg = loadRekapCfg();
+  let d1 = null, d2 = null;
+  if(filterTglMulai && filterTglSampai){
+    d1 = new Date(filterTglMulai); d2 = new Date(filterTglSampai);
+  } else {
+    const ds = list.map(e => parseFlexibleDate(e.tanggalUpload)).filter(d => !isNaN(d.getTime())).sort((a, b) => a - b);
+    if(ds.length){ d1 = ds[0]; d2 = ds[ds.length - 1]; }
+  }
+  const endD = d2 && !isNaN(d2.getTime()) ? d2 : new Date();
+  document.getElementById("rekapPeriode").value = formatPeriodeID(d1, d2);
+  document.getElementById("rekapNomorDasar").value = rekapCfg.nomorDasar;
+  document.getElementById("rekapBulanTahun").value = ROMAN_MONTH[endD.getMonth()] + "/" + endD.getFullYear();
+  renderRekapGroups();
+  renderRekapStaff();
+  document.getElementById("rekapOverlay").classList.remove("hidden");
+}
+function closeRekap(){
+  document.getElementById("rekapOverlay").classList.add("hidden");
+}
+async function handleRekapDownload(){
+  if(typeof ExcelJS === "undefined"){ showToast("Library ExcelJS gagal dimuat, cek koneksi internet", true); return; }
+  const list = getFiltered();
+  if(list.length === 0){ showToast("Tidak ada data untuk direkap", true); return; }
+  const cfg = rekapReadCfg();
+  const btn = document.getElementById("rekapDownloadBtn");
+  const original = btn.innerHTML;
+  btn.innerHTML = "Menyiapkan file...";
+  btn.disabled = true;
+  try{
+    const res = rekapBuildWorkbook(ExcelJS, list, cfg);
+    const buffer = await res.workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "rekap-final-" + (cfg.periode.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || todayISO()) + ".xlsx";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Rekap final diunduh (" + res.sheets + " sheet)" + (res.unassigned ? ". " + res.unassigned + " staff belum diatur, ada di sheet 'Belum diatur'" : ""));
+  }catch(err){
+    console.error(err);
+    showToast("Gagal membuat rekap: " + err.message, true);
+  }finally{
+    btn.innerHTML = original;
+    btn.disabled = false;
+  }
+}
+async function handleRekapToSheet(){
+  if(!WEBAPP_URL || !WEBAPP_URL.startsWith("http")){ showToast("URL Apps Script belum diatur", true); return; }
+  const list = getFiltered();
+  if(list.length === 0){ showToast("Tidak ada data untuk direkap", true); return; }
+  const cfg = rekapReadCfg();
+  const plan = rekapPlan(list, cfg);
+  const payload = {
+    action: "saveRekap",
+    colNames: REKAP_COL_NAMES,
+    sign: REKAP_SIGN,
+    sheets: plan.sheets.map(s => ({
+      title: s.title, periode: cfg.periode, nomor: s.nomor, bank: s.bank,
+      blocks: s.blocks.map(b => ({
+        nama: b.nama,
+        rows: b.rows.map(r => ({ kode: r.kode, lokasi: r.lokasi, ket: r.ket.join(", "), amt: r.amt }))
+      }))
+    }))
+  };
+  const btn = document.getElementById("rekapSheetBtn");
+  const original = btn.innerHTML;
+  btn.innerHTML = "Mengirim...";
+  btn.disabled = true;
+  try{
+    const res = await fetch(WEBAPP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if(json.status !== "ok") throw new Error(json.message || "Gagal menyimpan rekap");
+    showToast("Rekap terkirim (" + json.count + " tab)" + (plan.unassigned ? ". " + plan.unassigned + " staff belum diatur" : ""));
+    if(json.url) window.open(json.url, "_blank");
+  }catch(err){
+    console.error(err);
+    showToast("Gagal mengirim rekap: " + err.message, true);
+  }finally{
+    btn.innerHTML = original;
+    btn.disabled = false;
+  }
+}
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  if(!t || !t.closest) return;
+  if(t.closest("#rekapBtn")){ openRekap(); return; }
+  if(t.closest("#rekapCloseBtn")){ closeRekap(); return; }
+  if(t.closest("#rekapDownloadBtn")){ handleRekapDownload(); return; }
+  if(t.closest("#rekapSheetBtn")){ handleRekapToSheet(); return; }
+  if(!rekapCfg) return;
+  if(t.closest("#rekapAddGroupBtn")){
+    rekapCfg.groups.push({ id: "g" + Date.now(), bank: "", suffix: "", kelompok: "" });
+    saveRekapCfg(); renderRekapGroups(); renderRekapStaff();
+    return;
+  }
+  const del = t.closest("[data-rk-del]");
+  if(del){
+    rekapCfg.groups.splice(Number(del.getAttribute("data-rk-del")), 1);
+    saveRekapCfg(); renderRekapGroups(); renderRekapStaff();
+  }
+});
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if(!t || !t.getAttribute || !rekapCfg) return;
+  const k = t.getAttribute("data-rk");
+  if(k){
+    const g = rekapCfg.groups[Number(t.getAttribute("data-i"))];
+    if(g){ g[k] = t.value; saveRekapCfg(); renderRekapStaff(); }
+    return;
+  }
+  if(t.id === "rekapNomorDasar"){ rekapCfg.nomorDasar = t.value.trim(); saveRekapCfg(); renderRekapStaff(); }
+});
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if(!t || !t.getAttribute || !rekapCfg || !t.hasAttribute("data-rk-staff")) return;
+  const name = rekapStaffNames[Number(t.getAttribute("data-rk-staff"))];
+  if(!name) return;
+  if(t.value) rekapCfg.assign[name] = t.value; else delete rekapCfg.assign[name];
+  saveRekapCfg();
+});
 /* ===== wire up events ===== */
 function initEvents(){
-  const namaInput = document.getElementById("f_nama");
+  const namaInput = document.getElementById("f_namaQuery");
   namaInput.addEventListener("input", e=>{
-    form.namaLengkap = e.target.value;
-    saveDraft();
-    renderNamaSuggestions();
+    form.namaQuery = e.target.value;
+    renderStaffSuggestions();
   });
-  namaInput.addEventListener("focus", renderNamaSuggestions);
+  namaInput.addEventListener("focus", renderStaffSuggestions);
   namaInput.addEventListener("blur", ()=> setTimeout(()=>{
-    document.getElementById("namaSuggestBox").classList.add("hidden");
+    document.getElementById("staffSuggestBox").classList.add("hidden");
   }, 150));
+  document.getElementById("btnGantiNama").addEventListener("click", ()=>{
+    form.namaLocked = false;
+    form.namaLengkap = "";
+    form.nik = "";
+    form.namaQuery = "";
+    document.getElementById("f_namaQuery").value = "";
+    updateNamaLockUI();
+    document.getElementById("f_namaQuery").focus();
+    saveDraft();
+  });
   document.getElementById("f_kategori").addEventListener("change", e=>{
     form.kategori = e.target.value;
     updateOutletFieldsVisibility();
@@ -2360,12 +2906,13 @@ function initEvents(){
   });
   document.getElementById("f_tanggalNota").addEventListener("change", e=>{ form.tanggalNota = e.target.value; saveDraft(); });
   document.getElementById("f_nominal").addEventListener("input", e=>{
-  const digitsOnly = e.target.value.replace(/[^0-9]/g, "");
-  form.nominal = digitsOnly;
-  e.target.value = digitsOnly ? Number(digitsOnly).toLocaleString("id-ID") : "";
-  saveDraft();
-});
+    const digits = e.target.value.replace(/[^0-9]/g, "");
+    form.nominal = digits;
+    e.target.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+    saveDraft();
+  });
   document.getElementById("f_keterangan").addEventListener("input", e=>{ form.keterangan = e.target.value; saveDraft(); });
+
   const outletInput = document.getElementById("f_outletQuery");
   outletInput.addEventListener("input", e=>{
     form.outletQuery = e.target.value; form.kodeOutlet = ""; form.titikLokasi = "";
@@ -2400,19 +2947,21 @@ function initEvents(){
     sortBy = e.target.value; renderLedger();
   });
   document.getElementById("exportBtn").addEventListener("click", handleExport);
-  document.getElementById("exportPhotoVoucherBtn").addEventListener("click", handleExportPhotoVoucher);
-  document.getElementById("syncSheetBtn").addEventListener("click", handleLoadFromSheet);
+  document.getElementById("exportPhotoBtn").addEventListener("click", handleExportPhoto);
+  document.getElementById("exportSheetPhotoBtn").addEventListener("click", handleExportSheetPhoto);
+  document.getElementById("syncSheetBtn").addEventListener("click", ()=> handleLoadFromSheet("syncSheetBtn"));
+
   document.getElementById("statusFilterKategori").addEventListener("change", e=>{
-    sFilterKategori = e.target.value; renderStatusTable();
+    statusFilterKategori = e.target.value; renderStatusLedger();
   });
   document.getElementById("statusFilterNama").addEventListener("input", e=>{
-    sFilterNama = e.target.value; renderStatusTable();
+    statusFilterNama = e.target.value; renderStatusLedger();
   });
   document.getElementById("statusSortBy").addEventListener("change", e=>{
-    sSortBy = e.target.value; renderStatusTable();
+    statusSortBy = e.target.value; renderStatusLedger();
   });
-  document.getElementById("statusRefreshBtn").addEventListener("click", loadStatusView);
-  document.getElementById("addOutletBtn").addEventListener("click", handleAddOutlet);
+  document.getElementById("statusReloadBtn").addEventListener("click", ()=> handleLoadFromSheet("statusReloadBtn"));
+  document.getElementById("statusBackBtn").addEventListener("click", ()=>{ view = "staff"; render(); });
 
   document.getElementById("pinSubmitBtn").addEventListener("click", tryPinLogin);
   document.getElementById("pinInput").addEventListener("keydown", e=>{ if(e.key === "Enter") tryPinLogin(); });
@@ -2446,26 +2995,8 @@ function boot(){
   document.getElementById("autoDateBadge").textContent = "\uD83D\uDCC5 " + formatTanggal(todayISO());
   restoreDraft();
   render();
-  loadDynamicOutlets();
 }
-
-async function loadDynamicOutlets(){
-  if(!WEBAPP_URL || !WEBAPP_URL.startsWith("http")) return;
-  try{
-    const res = await fetch(WEBAPP_URL + "?action=getOutlets&t=" + Date.now());
-    const json = await res.json();
-    if(json.status === "ok"){
-      DYNAMIC_OUTLETS = json.outlets || [];
-    }
-  }catch(err){
-    console.error("Gagal memuat daftar outlet tambahan:", err);
-  }
-}
-
-function getAllOutlets(){
-  return OUTLETS.concat(DYNAMIC_OUTLETS);
-}
-  boot();
+boot();
 </script>
 </body>
 </html>
